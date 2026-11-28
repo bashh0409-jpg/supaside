@@ -18,7 +18,7 @@ export default function AuthPage() {
 
       <section className="relative z-10 w-full max-w-[390px]">
         <header className="mb-6 text-center">
-          <h1 className="font-semibold uppercase text-lg text-white">
+          <h1 className="font-semibold hidden uppercase text-lg text-white">
             Sign in or create an account.
           </h1>
           <p className="my-2 text-sm font-mono tracking-tighter font-medium mute">
