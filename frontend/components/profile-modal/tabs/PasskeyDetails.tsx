@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FaApple } from "react-icons/fa6";
-import { FcGoogle } from "react-icons/fc";
+import { FaApple, FaGoogle } from "react-icons/fa6";
 import { MdComputer, MdQrCode2, MdVpnKey } from "react-icons/md";
 import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
 
@@ -26,7 +25,7 @@ function getPasskeyIcon(friendlyName: string | undefined) {
     return { Icon: FaApple, label: "Apple Passwords passkey" };
   }
   if (name.includes("google")) {
-    return { Icon: FcGoogle, label: "Google passkey" };
+    return { Icon: FaGoogle, label: "Google passkey" };
   }
 
   return { Icon: MdVpnKey, label: "Passkey" };
@@ -209,7 +208,10 @@ export default function PasskeyDetails() {
                       className="py-3 pr-4 text-gray-500"
                       title={label}
                     >
-                      <Icon aria-label={label} className="h-5 w-5" />
+                      <Icon
+                        aria-label={label}
+                        className="h-5 w-5 text-black"
+                      />
                     </td>
                     <td className="py-3 pr-4">
                       {passkey.friendly_name?.trim() || "Passkey"}
