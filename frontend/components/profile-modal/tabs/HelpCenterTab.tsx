@@ -78,7 +78,7 @@ export default function HelpCenterTab() {
         />
       </figure>
       <div className="col-span-2 w-full">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3">
           {questions.map(({ question, answer }, index) => {
             const isOpen = openQuestion === index;
             const answerId = `help-answer-${index}`;

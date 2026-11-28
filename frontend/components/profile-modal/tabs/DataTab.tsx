@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "../../../lib/cart-context";
+import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+
+type DataTabProps = {
+  userId: string;
+};
 
 function getResponseError(value: unknown) {
   if (
@@ -11,6 +16,18 @@ function getResponseError(value: unknown) {
     typeof value.error === "string"
   ) {
     return value.error;
+  }
+  return null;
+}
+
+function getLastExportAt(value: unknown) {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "last_data_export_at" in value &&
+    typeof value.last_data_export_at === "string"
+  ) {
+    return value.last_data_export_at;
   }
   return null;
 }
@@ -28,17 +45,58 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(date);
 }
 
-export default function DataTab() {
+export default function DataTab({ userId }: DataTabProps) {
   const { lines: cartLines, ready: cartReady } = useCart();
   const [exportPending, setExportPending] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [lastExportAt, setLastExportAt] = useState<string | null>(null);
+  const [exportDateLoading, setExportDateLoading] = useState(true);
   const [deletePending, setDeletePending] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteClicks, setDeleteClicks] = useState(0);
   const [deleteConfirmationEmail, setDeleteConfirmationEmail] = useState<
     string | null
   >(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadLastExportAt() {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        if (!supabase) {
+          throw new Error("Supabase is not configured");
+        }
+
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("last_data_export_at")
+          .eq("id", userId)
+          .maybeSingle();
+        if (error) {
+          throw error;
+        }
+
+        if (active) {
+          setLastExportAt(data?.last_data_export_at ?? null);
+        }
+      } catch (error) {
+        console.error("Unable to load the last data export date:", error);
+        if (active) {
+          setExportError("Unable to load the last data export date.");
+        }
+      } finally {
+        if (active) {
+          setExportDateLoading(false);
+        }
+      }
+    }
+
+    void loadLastExportAt();
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   async function downloadAccountData() {
     setExportError(null);
@@ -55,6 +113,10 @@ export default function DataTab() {
             "Unable to download your data. Please try again.",
         );
       }
+      const exportedAt = getLastExportAt(accountData);
+      if (!exportedAt) {
+        throw new Error("The export date was not returned. Please try again.");
+      }
 
       const file = new Blob(
         [JSON.stringify({ accountData, localCart: cartLines }, null, 2)],
@@ -67,7 +129,7 @@ export default function DataTab() {
         .toISOString()
         .slice(0, 10)}.json`;
       link.click();
-      setLastExportAt(new Date().toISOString());
+      setLastExportAt(exportedAt);
       window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error("Unable to download account data:", error);
@@ -174,7 +236,7 @@ export default function DataTab() {
                     passkeys and browser cart
                   </td>
                   <td className="py-2 pr-4 font-semibold">
-                    {formatDate(lastExportAt)}
+                    {exportDateLoading ? "Loading…" : formatDate(lastExportAt)}
                   </td>
                   <td className="py-2 pr-4">
                     <button

@@ -284,7 +284,7 @@ export default function ProfileModal({
             aria-label="Data"
             className="mt-20 w-full"
           >
-            <DataTab />
+            <DataTab userId={user.id} />
           </div>
         )}
       </section>

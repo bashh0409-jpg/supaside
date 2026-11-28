@@ -2,6 +2,7 @@ CREATE TABLE "public"."profiles" (
   "id"        uuid NOT NULL,
   "full_name" text,
   "phone"     text,
+  "last_data_export_at" timestamp with time zone,
   "email_promotions" boolean NOT NULL DEFAULT false,
   "email_security_alerts" boolean NOT NULL DEFAULT true,
   "email_returns_refunds" boolean NOT NULL DEFAULT false,

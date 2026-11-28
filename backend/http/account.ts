@@ -64,7 +64,7 @@ export async function GET() {
       adminClient
         .from("profiles")
         .select(
-          "full_name, phone, email_promotions, email_security_alerts, email_returns_refunds, email_back_in_stock, email_new_product_announcements",
+          "full_name, phone, last_data_export_at, email_promotions, email_security_alerts, email_returns_refunds, email_back_in_stock, email_new_product_announcements",
         )
         .eq("id", user.id)
         .maybeSingle(),
@@ -149,9 +149,27 @@ export async function GET() {
 
     const orderItems = orderItemResult.data ?? [];
     const cartItems = cartItemResult.data ?? [];
+    const exportedAt = new Date().toISOString();
+    const { data: exportProfile, error: exportProfileError } =
+      await adminClient
+        .from("profiles")
+        .upsert(
+          { id: user.id, last_data_export_at: exportedAt },
+          { onConflict: "id" },
+        )
+        .select("last_data_export_at")
+        .single();
+    if (exportProfileError) {
+      console.error("Unable to save account data export date:", exportProfileError);
+      return NextResponse.json(
+        { error: "Unable to prepare your data export. Please try again." },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     return NextResponse.json(
       {
-        exportedAt: new Date().toISOString(),
+        exportedAt: exportProfile.last_data_export_at,
         account: {
           id: user.id,
           email: user.email ?? null,
@@ -160,7 +178,10 @@ export async function GET() {
           lastSignInAt: user.last_sign_in_at ?? null,
           metadata: user.user_metadata,
         },
-        profile: profileResult.data,
+        profile: {
+          ...profileResult.data,
+          last_data_export_at: exportProfile.last_data_export_at,
+        },
         addresses: addressResult.data ?? [],
         orders: orders.map((order) => ({
           ...order,
