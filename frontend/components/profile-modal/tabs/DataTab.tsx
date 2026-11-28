@@ -4,11 +4,6 @@ import { useState } from "react";
 import { useCart } from "../../../lib/cart-context";
 import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
 
-type DataTabProps = {
-  userId: string;
-  onAccountDeleted: () => void;
-};
-
 function getResponseError(value: unknown) {
   if (
     typeof value === "object" &&
@@ -34,7 +29,7 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(date);
 }
 
-export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
+export default function DataTab() {
   const { lines: cartLines, ready: cartReady } = useCart();
   const [exportPending, setExportPending] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -42,6 +37,9 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
   const [deletePending, setDeletePending] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteClicks, setDeleteClicks] = useState(0);
+  const [deleteConfirmationEmail, setDeleteConfirmationEmail] = useState<
+    string | null
+  >(null);
 
   async function downloadAccountData() {
     setExportError(null);
@@ -84,8 +82,9 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
     }
   }
 
-  async function confirmAccountDeletion() {
+  async function sendDeletionConfirmationLink() {
     setDeleteError(null);
+    setDeleteConfirmationEmail(null);
     setDeletePending(true);
     try {
       const supabase = createSupabaseBrowserClient();
@@ -93,67 +92,51 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
         throw new Error("Account deletion is unavailable. Please try again.");
       }
 
-      const { data: passkeys, error: passkeyListError } =
-        await supabase.auth.passkey.list();
-      if (passkeyListError) {
-        throw passkeyListError;
-      }
-
-      if (passkeys?.length) {
-        const { data, error } = await supabase.auth.signInWithPasskey();
-        if (error) {
-          throw error;
-        }
-        if (data?.user?.id !== userId) {
-          const { error: signOutError } = await supabase.auth.signOut({
-            scope: "local",
-          });
-          if (signOutError) {
-            console.error(
-              "Unable to clear the session after passkey account mismatch:",
-              signOutError,
-            );
-          }
-          window.location.reload();
-          return;
-        }
-      }
-
-      if (
-        !window.confirm(
-          "Delete your account permanently? This cannot be undone. Accounts with orders from the last six months cannot be deleted.",
-        )
-      ) {
-        setDeleteClicks(0);
-        return;
-      }
-
-      const response = await fetch("/api/account", {
-        method: "DELETE",
+      const response = await fetch("/api/account/deletion-confirmation", {
+        method: "POST",
         credentials: "same-origin",
+        cache: "no-store",
       });
       const result: unknown = await response.json();
       if (!response.ok) {
         throw new Error(
           getResponseError(result) ??
-            "Unable to delete your account. Please try again.",
+            "Unable to send a confirmation link. Please try again.",
         );
       }
 
-      const { error } = await supabase.auth.signOut({ scope: "local" });
-      if (error) {
-        console.error("Account deleted, but local sign-out failed:", error);
-        window.location.reload();
-        return;
+      if (
+        typeof result !== "object" ||
+        result === null ||
+        !("token" in result) ||
+        typeof result.token !== "string" ||
+        !("email" in result) ||
+        typeof result.email !== "string"
+      ) {
+        throw new Error("The confirmation link could not be prepared.");
       }
-      onAccountDeleted();
+
+      const emailRedirectTo = new URL("/auth/callback", window.location.origin);
+      emailRedirectTo.searchParams.set("delete_request", result.token);
+      const { error } = await supabase.auth.signInWithOtp({
+        email: result.email,
+        options: {
+          emailRedirectTo: emailRedirectTo.toString(),
+          shouldCreateUser: false,
+        },
+      });
+      if (error) {
+        throw error;
+      }
+
+      setDeleteConfirmationEmail(result.email);
     } catch (error) {
-      console.error("Unable to delete account:", error);
+      console.error("Unable to send account deletion confirmation:", error);
       setDeleteClicks(0);
       setDeleteError(
         error instanceof Error
           ? error.message
-          : "Unable to delete your account. Please try again.",
+          : "Unable to send a confirmation link. Please try again.",
       );
     } finally {
       setDeletePending(false);
@@ -168,7 +151,7 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
     const nextClickCount = deleteClicks + 1;
     setDeleteClicks(nextClickCount);
     if (nextClickCount === 3) {
-      void confirmAccountDeletion();
+      void sendDeletionConfirmationLink();
     }
   }
 
@@ -230,7 +213,7 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
                     Delete account
                   </th>
                   <td className="py-1 pr-4 font-semibold">
-                    Permanently removes your account
+                    Permanently deletes after email confirmation
                   </td>
                   <td className="py-1 pr-4 font-semibold">
                     —
@@ -252,7 +235,9 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
                       className="cursor-pointer border border-dashed border-red-600 px-3 py-1 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-60"
                     >
                       {deletePending
-                        ? "Verifying…"
+                        ? "Sending link…"
+                        : deleteConfirmationEmail
+                          ? "Link sent"
                         : deleteClicks
                           ? `Tap again`
                           : "Delete"}
@@ -270,6 +255,12 @@ export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
           {deleteError && (
             <p role="alert" className="mt-2 text-xs font-medium text-red-600">
               {deleteError}
+            </p>
+          )}
+          {deleteConfirmationEmail && (
+            <p role="status" className="mt-2 text-xs font-medium">
+              Confirmation link sent to {deleteConfirmationEmail}. Open it
+              within 15 minutes to permanently delete your account.
             </p>
           )}
         </section>

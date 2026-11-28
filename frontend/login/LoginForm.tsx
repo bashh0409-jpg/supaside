@@ -14,6 +14,12 @@ const authErrorMessages: Record<string, string> = {
     "Authentication is not configured yet. Please try again later.",
   callback_failed:
     "That authentication link could not be verified. Please try again.",
+  account_deletion_link_invalid:
+    "This account deletion link is invalid or has expired. Start the deletion process again.",
+  account_deletion_failed:
+    "We couldn't complete account deletion. Start the process again or contact support.",
+  account_deletion_order_retention:
+    "Your account cannot be deleted until six months have passed since your latest order.",
   welcome_email_failed:
     "Your account is active, but we couldn't send the welcome email. Please contact info@supaside.store.",
 };
@@ -31,6 +37,14 @@ function getServerAuthErrorCode() {
   return "";
 }
 
+function getAccountDeletedNotice() {
+  return new URLSearchParams(window.location.search).get("account_deleted");
+}
+
+function getServerAccountDeletedNotice() {
+  return null;
+}
+
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [pendingMethod, setPendingMethod] = useState<"email" | Provider | null>(
@@ -43,8 +57,15 @@ export default function LoginForm() {
     getAuthErrorCode,
     getServerAuthErrorCode,
   );
+  const accountDeleted = useSyncExternalStore(
+    subscribeToLocation,
+    getAccountDeletedNotice,
+    getServerAccountDeletedNotice,
+  );
   const callbackError = authErrorMessages[authErrorCode];
-  const displayedMessage = message || callbackError || "";
+  const accountDeletedMessage =
+    accountDeleted === "1" ? "Your account has been permanently deleted." : "";
+  const displayedMessage = message || callbackError || accountDeletedMessage;
   const displayedIsError = message ? isError : Boolean(callbackError);
 
   function showMessage(message: string) {

@@ -69,7 +69,9 @@ Apply the profile, notification, address-access, and account-deletion
 migrations to your Supabase project with `supabase db push` after linking the
 project. Account deletion
 also requires `SUPABASE_SERVICE_ROLE_KEY` in the server environment. Keep it
-secret and never prefix it with `NEXT_PUBLIC_`.
+secret and never prefix it with `NEXT_PUBLIC_`. Account deletion uses a
+three-tap confirmation followed by a one-time email link; apply the account
+deletion email confirmation migration before enabling this flow.
 
 Enable the Email, Google, Apple, and X / Twitter (OAuth 2.0) providers under
 **Authentication → Sign In / Providers** in Supabase. Configure each OAuth
