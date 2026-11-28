@@ -235,8 +235,8 @@ export default function DataTab({ userId }: DataTabProps) {
                     Profile, addresses, orders, carts, wishlist, reviews,
                     passkeys and browser cart
                   </td>
-                  <td className="py-2 pr-4 font-semibold">
-                    {exportDateLoading ? "Loading…" : formatDate(lastExportAt)}
+                  <td className="py-2 pr-4 min-w-[100px] font-semibold">
+                    {exportDateLoading ? "—" : formatDate(lastExportAt)}
                   </td>
                   <td className="py-2 pr-4">
                     <button
@@ -256,9 +256,7 @@ export default function DataTab({ userId }: DataTabProps) {
                   <td className="py-1 pr-4 font-semibold">
                     Permanently deletes after email confirmation
                   </td>
-                  <td className="py-1 pr-4 font-semibold">
-                    —
-                  </td>
+                  <td className="py-1 pr-4 font-semibold">—</td>
                   <td className="py-1 pr-4">
                     <button
                       type="button"
@@ -279,9 +277,9 @@ export default function DataTab({ userId }: DataTabProps) {
                         ? "Sending link…"
                         : deleteConfirmationEmail
                           ? "Link sent"
-                        : deleteClicks
-                          ? `Tap again`
-                          : "Delete"}
+                          : deleteClicks
+                            ? `Tap again`
+                            : "Delete"}
                     </button>
                   </td>
                 </tr>
@@ -299,7 +297,10 @@ export default function DataTab({ userId }: DataTabProps) {
             </p>
           )}
           {deleteConfirmationEmail && (
-            <p role="status" className="mt-2 text-xs max-w-xs font-semibold text-red-600">
+            <p
+              role="status"
+              className="mt-2 text-xs max-w-xs font-semibold text-red-600"
+            >
               Confirmation link sent to {deleteConfirmationEmail}. Open it
               within 15 minutes to permanently delete your account.
             </p>

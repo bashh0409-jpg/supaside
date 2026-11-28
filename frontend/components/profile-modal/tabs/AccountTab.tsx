@@ -249,7 +249,7 @@ export default function AccountTab({ user }: AccountTabProps) {
                   >
                     {detail.label}
                   </th>
-                  <td className="pb-3 pt-1 font-semibold">
+                  <td className="  font-semibold">
                     {detail.label === "Phone" && !profileLoading ? (
                       <div className="flex items-center gap-1">
                         <span aria-hidden="true">:</span>
@@ -263,12 +263,13 @@ export default function AccountTab({ user }: AccountTabProps) {
                             </label>
                             <input
                               ref={phoneInputRef}
+                              autoFocus
                               id="account-phone-number"
                               type="tel"
                               autoComplete="tel"
                               inputMode="tel"
                               maxLength={32}
-                              placeholder="Add phone number"
+                              placeholder="+27 123 456 7890"
                               value={phoneDraft}
                               aria-invalid={Boolean(phoneError)}
                               aria-describedby={
@@ -297,23 +298,28 @@ export default function AccountTab({ user }: AccountTabProps) {
                                 }
                               }}
                               disabled={phoneSaving}
-                              className="min-w-0 flex-1 bg-transparent  text-sm h-full font-semibold outline-none focus:border-black"
+                              className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none focus:border-black"
                             />
                           </>
                         ) : (
                           <button
                             type="button"
                             onClick={openPhoneEditor}
+                            aria-expanded={phoneEditing}
                             aria-label={
                               profile.phone === "Not provided"
                                 ? "Add phone number"
                                 : "Edit phone number"
                             }
-                            className="cursor-pointer text-left font-semibold decoration-dotted underline-offset-2"
+                            className={
+                              profile.phone === "Not provided"
+                                ? "px-2 mute border-dashed border min-h-full h-full cursor-pointer text-left font-semibold hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2"
+                                : "cursor-pointer text-left font-semibold hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2"
+                            }
                           >
                             {profile.phone === "Not provided"
-                              ? "Add phone number"
-                              : detail.value}
+                              ? "Add phone"
+                              : profile.phone}
                           </button>
                         )}
                         {phoneSaving && (
