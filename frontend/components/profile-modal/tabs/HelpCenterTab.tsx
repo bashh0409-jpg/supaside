@@ -112,14 +112,8 @@ export default function HelpCenterTab() {
           >
             <h2 className="text-sm font-semibold">Still need help?</h2>
             <p className="mt-1 text-xs font-semibold leading-relaxed mute">
-              Contact us at{" "}
-              <a
-                href="mailto:info@supaside.store"
-                className="font-semibold underline underline-offset-2"
-              >
-                info@supaside.store
-              </a>
-              .
+              Contact us at info@supaside.store.
+              
             </p>
           </a>
         </div>

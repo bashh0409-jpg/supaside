@@ -1,0 +1,279 @@
+"use client";
+
+import { useState } from "react";
+import { useCart } from "../../../lib/cart-context";
+import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+
+type DataTabProps = {
+  userId: string;
+  onAccountDeleted: () => void;
+};
+
+function getResponseError(value: unknown) {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "string"
+  ) {
+    return value.error;
+  }
+  return null;
+}
+
+function formatDate(value: string | null) {
+  if (!value) {
+    return "—";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(date);
+}
+
+export default function DataTab({ userId, onAccountDeleted }: DataTabProps) {
+  const { lines: cartLines, ready: cartReady } = useCart();
+  const [exportPending, setExportPending] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [lastExportAt, setLastExportAt] = useState<string | null>(null);
+  const [deletePending, setDeletePending] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteClicks, setDeleteClicks] = useState(0);
+
+  async function downloadAccountData() {
+    setExportError(null);
+    setExportPending(true);
+    try {
+      const response = await fetch("/api/account", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      const accountData: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          getResponseError(accountData) ??
+            "Unable to download your data. Please try again.",
+        );
+      }
+
+      const file = new Blob(
+        [JSON.stringify({ accountData, localCart: cartLines }, null, 2)],
+        { type: "application/json" },
+      );
+      const url = window.URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `supaside-account-data-${new Date()
+        .toISOString()
+        .slice(0, 10)}.json`;
+      link.click();
+      setLastExportAt(new Date().toISOString());
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("Unable to download account data:", error);
+      setExportError(
+        error instanceof Error
+          ? error.message
+          : "Unable to download your data. Please try again.",
+      );
+    } finally {
+      setExportPending(false);
+    }
+  }
+
+  async function confirmAccountDeletion() {
+    setDeleteError(null);
+    setDeletePending(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      if (!supabase) {
+        throw new Error("Account deletion is unavailable. Please try again.");
+      }
+
+      const { data: passkeys, error: passkeyListError } =
+        await supabase.auth.passkey.list();
+      if (passkeyListError) {
+        throw passkeyListError;
+      }
+
+      if (passkeys?.length) {
+        const { data, error } = await supabase.auth.signInWithPasskey();
+        if (error) {
+          throw error;
+        }
+        if (data?.user?.id !== userId) {
+          const { error: signOutError } = await supabase.auth.signOut({
+            scope: "local",
+          });
+          if (signOutError) {
+            console.error(
+              "Unable to clear the session after passkey account mismatch:",
+              signOutError,
+            );
+          }
+          window.location.reload();
+          return;
+        }
+      }
+
+      if (
+        !window.confirm(
+          "Delete your account permanently? This cannot be undone. Accounts with orders from the last six months cannot be deleted.",
+        )
+      ) {
+        setDeleteClicks(0);
+        return;
+      }
+
+      const response = await fetch("/api/account", {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        throw new Error(
+          getResponseError(result) ??
+            "Unable to delete your account. Please try again.",
+        );
+      }
+
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) {
+        console.error("Account deleted, but local sign-out failed:", error);
+        window.location.reload();
+        return;
+      }
+      onAccountDeleted();
+    } catch (error) {
+      console.error("Unable to delete account:", error);
+      setDeleteClicks(0);
+      setDeleteError(
+        error instanceof Error
+          ? error.message
+          : "Unable to delete your account. Please try again.",
+      );
+    } finally {
+      setDeletePending(false);
+    }
+  }
+
+  function handleDeleteClick() {
+    if (deletePending || deleteClicks >= 3) {
+      return;
+    }
+
+    const nextClickCount = deleteClicks + 1;
+    setDeleteClicks(nextClickCount);
+    if (nextClickCount === 3) {
+      void confirmAccountDeletion();
+    }
+  }
+
+  return (
+    <div className="grid grid-cols-3 gap-4">
+      <figure>
+        <img
+          src="/logo.jpg"
+          className="w-50 aspect-[4/5] object-cover"
+          alt="Profile Image"
+        />
+      </figure>
+      <div className="col-span-2 w-full">
+        <section className="flex h-full flex-col">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+              <caption className="sr-only">Account data actions</caption>
+              <thead>
+                <tr className="mute text-xs uppercase">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
+                    Data
+                  </th>
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
+                    Details
+                  </th>
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
+                    Date
+                  </th>
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="py-2 pr-4 font-semibold">
+                    Download your data
+                  </th>
+                  <td className="py-2 pr-4 font-semibold">
+                    Profile, addresses, orders, carts, wishlist, reviews,
+                    passkeys and browser cart
+                  </td>
+                  <td className="py-2 pr-4 font-semibold">
+                    {formatDate(lastExportAt)}
+                  </td>
+                  <td className="py-2 pr-4">
+                    <button
+                      type="button"
+                      onClick={() => void downloadAccountData()}
+                      disabled={exportPending || deletePending || !cartReady}
+                      className="cursor-pointer border border-black px-3 py-1 border-dashed text-xs font-semibold disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {exportPending ? "Preparing…" : "Download"}
+                    </button>
+                  </td>
+                </tr>
+                <tr className="border-b border-gray-200">
+                  <th scope="row" className="py-1 pr-4 font-semibold">
+                    Delete account
+                  </th>
+                  <td className="py-1 pr-4 font-semibold">
+                    Permanently removes your account
+                  </td>
+                  <td className="py-1 pr-4 font-semibold">
+                    —
+                  </td>
+                  <td className="py-1 pr-4">
+                    <button
+                      type="button"
+                      onClick={handleDeleteClick}
+                      disabled={deletePending || exportPending}
+                      style={{
+                        background:
+                          deleteClicks === 3
+                            ? "#dc2626"
+                            : `linear-gradient(to right, #fecaca ${
+                                (deleteClicks / 3) * 100
+                              }%, transparent ${(deleteClicks / 3) * 100}%)`,
+                        color: deleteClicks === 3 ? "#fff" : "#dc2626",
+                      }}
+                      className="cursor-pointer border border-dashed border-red-600 px-3 py-1 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {deletePending
+                        ? "Verifying…"
+                        : deleteClicks
+                          ? `Tap again`
+                          : "Delete"}
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          {exportError && (
+            <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+              {exportError}
+            </p>
+          )}
+          {deleteError && (
+            <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+              {deleteError}
+            </p>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

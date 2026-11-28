@@ -196,7 +196,7 @@ export default function PasskeyDetails() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className="py-4 font-semibold text-gray-500">
+                <td colSpan={4} className="py-4 font-semibold mute">
                   Loading passkeys…
                 </td>
               </tr>

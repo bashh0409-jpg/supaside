@@ -1,1 +1,1 @@
-export { DELETE } from "@/backend/http/account";
+export { DELETE, GET } from "@/backend/http/account";

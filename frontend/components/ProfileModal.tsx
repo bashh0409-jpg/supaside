@@ -10,6 +10,7 @@ import { useDialogBehavior } from "../lib/useDialogBehavior";
 import { PROFILE_TABS, type ProfileTab } from "./profile-modal/types";
 import NotificationSettings from "./profile-modal/NotificationSettings";
 import AccountTab from "./profile-modal/tabs/AccountTab";
+import DataTab from "./profile-modal/tabs/DataTab";
 import ShippingTab from "./profile-modal/tabs/ShippingTab";
 import OrdersTab from "./profile-modal/tabs/OrdersTab";
 import ReturnTab from "./profile-modal/tabs/ReturnTab";
@@ -43,6 +44,7 @@ export default function ProfileModal({
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>("Account");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [dataOpen, setDataOpen] = useState(false);
   const [signOutPending, setSignOutPending] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
@@ -94,6 +96,7 @@ export default function ProfileModal({
           gsap.set(modal, { autoAlpha: 0 });
           setActiveTab("Account");
           setSettingsOpen(false);
+          setDataOpen(false);
           setSignOutError(null);
         },
       });
@@ -185,14 +188,17 @@ export default function ProfileModal({
                 type="button"
                 role="tab"
                 id={getTabId(tab)}
-                aria-selected={!settingsOpen && activeTab === tab}
+                aria-selected={
+                  !settingsOpen && !dataOpen && activeTab === tab
+                }
                 aria-controls={getPanelId(tab)}
                 onClick={() => {
                   setActiveTab(tab);
                   setSettingsOpen(false);
+                  setDataOpen(false);
                 }}
                 className={`shrink-0 cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
-                  !settingsOpen && activeTab === tab ? "mute" : ""
+                  !settingsOpen && !dataOpen && activeTab === tab ? "mute" : ""
                 }`}
               >
                 {tab}
@@ -205,7 +211,10 @@ export default function ProfileModal({
           <div className="flex items-center p-2 sm:gap-8">
             <button
               type="button"
-              onClick={() => setSettingsOpen((current) => !current)}
+              onClick={() => {
+                setSettingsOpen((current) => !current);
+                setDataOpen(false);
+              }}
               aria-expanded={settingsOpen}
               aria-controls={
                 settingsOpen ? "profile-notification-settings" : undefined
@@ -215,6 +224,20 @@ export default function ProfileModal({
               }`}
             >
               Settings
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDataOpen((current) => !current);
+                setSettingsOpen(false);
+              }}
+              aria-expanded={dataOpen}
+              aria-controls={dataOpen ? "profile-data" : undefined}
+              className={`cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
+                dataOpen ? "mute" : ""
+              }`}
+            >
+              Data
             </button>
             <button
               type="button"
@@ -239,7 +262,7 @@ export default function ProfileModal({
             role="tabpanel"
             id={getPanelId(tab)}
             aria-labelledby={getTabId(tab)}
-            hidden={settingsOpen || activeTab !== tab}
+            hidden={settingsOpen || dataOpen || activeTab !== tab}
             className="mt-20 flex w-full flex-col gap-2"
           >
             {tab === "Account" && <AccountTab user={user} />}
@@ -252,6 +275,16 @@ export default function ProfileModal({
         {settingsOpen && (
           <div className="mt-20 w-full">
             <NotificationSettings userId={user.id} />
+          </div>
+        )}
+        {dataOpen && (
+          <div
+            id="profile-data"
+            role="region"
+            aria-label="Data"
+            className="mt-20 w-full"
+          >
+            <DataTab userId={user.id} onAccountDeleted={onClose} />
           </div>
         )}
       </section>

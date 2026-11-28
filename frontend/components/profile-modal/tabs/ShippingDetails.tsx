@@ -95,7 +95,6 @@ export default function ShippingDetails({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState<AddressForm>(emptyAddress);
   const recipientRef = useRef<HTMLInputElement>(null);
@@ -147,7 +146,6 @@ export default function ShippingDetails({
   const closeModal = useCallback(() => {
     setModalOpen(false);
     setEditingId(null);
-    setConfirmDelete(false);
     setForm(emptyAddress);
     setErrorMessage(null);
   }, []);
@@ -164,7 +162,6 @@ export default function ShippingDetails({
 
   function openEditModal(address: ShippingAddress) {
     setEditingId(address.id);
-    setConfirmDelete(false);
     setForm({
       recipient: address.recipient,
       line1: address.line1,
@@ -393,20 +390,13 @@ export default function ShippingDetails({
             </thead>
             <tbody>
               <tr>
-                <td colSpan={6} className="py-4 font-semibold text-gray-500 ">
-                  Loading shipping details…
-                </td>
+                <td colSpan={6} className="py-4 font-medium mute"></td>
               </tr>
             </tbody>
           </table>
         </div>
       ) : (
         <>
-          {errorMessage && !modalOpen && (
-            <p role="alert" className="mb-2 text-sm font-semibold text-red-600">
-              {errorMessage}
-            </p>
-          )}{" "}
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left text-xs">
               <caption className="sr-only">
@@ -475,7 +465,12 @@ export default function ShippingDetails({
                   ))
                 )}
               </tbody>
-            </table>
+            </table>{" "}
+            {errorMessage && !modalOpen && (
+              <p role="alert" className="mb-2 text-xs font-medium text-red-500">
+                {errorMessage}
+              </p>
+            )}
           </div>
         </>
       )}
@@ -516,21 +511,25 @@ export default function ShippingDetails({
                       </th>
                       <td className="">
                         {field.key === "province" ? (
-                          <select
-                            value={form.province}
-                            required={field.required}
-                            onChange={(event) =>
-                              updateField("province", event.target.value)
-                            }
-                            className="w-full font-semibold bg-transparent px-0 outline-none focus:border-black"
-                          >
-                            <option value=""></option>
-                            {provinces.map((province) => (
-                              <option key={province} value={province}>
-                                {province}
-                              </option>
-                            ))}
-                          </select>
+                          <div className="w-full flex items-center gap-1">
+                            {" "}
+                            :
+                            <select
+                              value={form.province}
+                              required={field.required}
+                              onChange={(event) =>
+                                updateField("province", event.target.value)
+                              }
+                              className="w-full font-semibold bg-transparent px-0 outline-none focus:border-black"
+                            >
+                              <option value=""></option>
+                              {provinces.map((province) => (
+                                <option key={province} value={province}>
+                                  {province}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         ) : (
                           <div className="w-full flex items-center gap-2">
                             :
@@ -557,38 +556,26 @@ export default function ShippingDetails({
                 </tbody>
               </table>
               <div className="mt-4 flex items-center justify-between">
-                {editingId &&
-                  (confirmDelete ? (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-red-600">
-                        Delete this address?
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void deleteAddress()}
-                        disabled={deleting}
-                        className="cursor-pointer text-sm font-semibold text-red-600 underline disabled:cursor-wait disabled:opacity-60"
-                      >
-                        {deleting ? "Deleting…" : "Confirm"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDelete(false)}
-                        disabled={deleting}
-                        className="cursor-pointer text-sm font-semibold"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(true)}
-                      className="cursor-pointer text-sm font-semibold text-red-600 underline"
-                    >
-                      Delete
-                    </button>
-                  ))}
+                {editingId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const address = addresses.find(
+                        (item) => item.id === editingId,
+                      );
+                      const name = address
+                        ? `${address.recipient} at ${address.line1}`
+                        : "this shipping address";
+                      if (window.confirm(`Delete ${name}?`)) {
+                        void deleteAddress();
+                      }
+                    }}
+                    disabled={deleting}
+                    className="cursor-pointer text-sm font-semibold text-red-600 underline disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {deleting ? "Deleting…" : "Delete"}
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={saving}
@@ -611,7 +598,7 @@ export default function ShippingDetails({
         </div>
       )}{" "}
       {showControls && (
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mt-3 flex items-center justify-between">
           <h2 className="text-sm hidden font-semibold">Shipping details</h2>
           {!loading && (
             <button
