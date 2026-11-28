@@ -159,10 +159,23 @@ export default function PasskeyDetails() {
     }
   }
 
+  function requestPasskeyRemoval(passkey: Passkey) {
+    if (deletingId !== null) {
+      return;
+    }
+
+    const name = passkey.friendly_name?.trim() || "passkey";
+    const onlyPasskey =
+      passkeys.length === 1 ? "\n\nThis is your only saved passkey." : "";
+    if (window.confirm(`Remove ${name}?${onlyPasskey}`)) {
+      void removePasskey(passkey.id);
+    }
+  }
+
   return (
     <section>
       <div className="w-full overflow-x-auto">
-        <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+        <table className="w-full min-w-[580px] border-collapse text-left text-xs">
           <caption className="sr-only">Your saved passkeys</caption>
           <thead>
             <tr className="mute  text-xs uppercase">
@@ -178,21 +191,18 @@ export default function PasskeyDetails() {
                   {heading}
                 </th>
               ))}
-              <th scope="col" className="pb-3 pr-4 font-semibold">
-                Actions
-              </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5} className="py-4 font-semibold text-gray-500">
+                <td colSpan={4} className="py-4 font-semibold text-gray-500">
                   Loading passkeys…
                 </td>
               </tr>
             ) : passkeys.length === 0 ? (
               <tr>
-                <td colSpan={5} className="py-4 font-semibold mute">
+                <td colSpan={4} className="py-4 font-semibold mute">
                   No passkeys saved.
                 </td>
               </tr>
@@ -202,7 +212,22 @@ export default function PasskeyDetails() {
                 return (
                   <tr
                     key={passkey.id}
-                    className="border-b border-gray-200 font-semibold"
+                    role="button"
+                    tabIndex={deletingId === null ? 0 : -1}
+                    aria-label={`Remove ${passkey.friendly_name?.trim() || "passkey"}`}
+                    aria-disabled={deletingId !== null}
+                    onClick={() => requestPasskeyRemoval(passkey)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        requestPasskeyRemoval(passkey);
+                      }
+                    }}
+                    className={`border-b border-gray-200 font-semibold outline-none ${
+                      deletingId === null
+                        ? "cursor-pointer  focus-visible:bg-black/[0.03]"
+                        : "cursor-wait opacity-60"
+                    }`}
                   >
                     <td
                       className="py-3 pr-4 text-gray-500"
@@ -221,27 +246,6 @@ export default function PasskeyDetails() {
                     </td>
                     <td className="py-3 pr-4">
                       {formatDate(passkey.last_used_at)}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const name =
-                            passkey.friendly_name?.trim() || "passkey";
-                          const onlyPasskey =
-                            passkeys.length === 1
-                              ? "\n\nThis is your only saved passkey."
-                              : "";
-                          if (window.confirm(`Remove ${name}?${onlyPasskey}`)) {
-                            void removePasskey(passkey.id);
-                          }
-                        }}
-                        disabled={deletingId !== null}
-                        className="cursor-pointer font-semibold text-red-600 underline disabled:cursor-wait disabled:opacity-60"
-                        aria-label={`Remove ${passkey.friendly_name?.trim() || "passkey"}`}
-                      >
-                        {deletingId === passkey.id ? "Removing…" : "Remove"}
-                      </button>
                     </td>
                   </tr>
                 );
