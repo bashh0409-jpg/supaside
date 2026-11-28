@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useCart } from "../../../lib/cart-context";
-import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
 
 function getResponseError(value: unknown) {
   if (
@@ -87,11 +86,6 @@ export default function DataTab() {
     setDeleteConfirmationEmail(null);
     setDeletePending(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Account deletion is unavailable. Please try again.");
-      }
-
       const response = await fetch("/api/account/deletion-confirmation", {
         method: "POST",
         credentials: "same-origin",
@@ -108,25 +102,10 @@ export default function DataTab() {
       if (
         typeof result !== "object" ||
         result === null ||
-        !("token" in result) ||
-        typeof result.token !== "string" ||
         !("email" in result) ||
         typeof result.email !== "string"
       ) {
-        throw new Error("The confirmation link could not be prepared.");
-      }
-
-      const emailRedirectTo = new URL("/auth/callback", window.location.origin);
-      emailRedirectTo.searchParams.set("delete_request", result.token);
-      const { error } = await supabase.auth.signInWithOtp({
-        email: result.email,
-        options: {
-          emailRedirectTo: emailRedirectTo.toString(),
-          shouldCreateUser: false,
-        },
-      });
-      if (error) {
-        throw error;
+        throw new Error("The confirmation email could not be sent.");
       }
 
       setDeleteConfirmationEmail(result.email);
@@ -258,7 +237,7 @@ export default function DataTab() {
             </p>
           )}
           {deleteConfirmationEmail && (
-            <p role="status" className="mt-2 text-xs font-medium">
+            <p role="status" className="mt-2 text-xs max-w-xs font-semibold text-red-600">
               Confirmation link sent to {deleteConfirmationEmail}. Open it
               within 15 minutes to permanently delete your account.
             </p>

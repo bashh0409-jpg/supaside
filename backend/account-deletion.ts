@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/shared/supabase/config";
+import { sendAccountDeletionEmail } from "@/backend/email/resend";
 
 const CONFIRMATION_LIFETIME_MS = 15 * 60 * 1000;
 
@@ -48,7 +49,11 @@ function subtractSixCalendarMonths(date: Date) {
   return result.toISOString();
 }
 
-export async function createAccountDeletionConfirmation(userId: string) {
+export async function createAccountDeletionConfirmation(
+  userId: string,
+  email: string,
+  origin: string,
+) {
   const adminClient = getAdminClient();
   const { data: recentRequest, error: recentRequestError } = await adminClient
     .from("account_deletion_requests")
@@ -97,7 +102,60 @@ export async function createAccountDeletionConfirmation(userId: string) {
     );
   }
 
-  return token;
+  const callbackUrl = new URL("/auth/callback", origin);
+  callbackUrl.searchParams.set("delete_request", token);
+  const { data: linkData, error: linkError } =
+    await adminClient.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+      options: { redirectTo: callbackUrl.toString() },
+    });
+
+  if (
+    linkError ||
+    !linkData ||
+    linkData.user.id !== userId ||
+    !linkData.properties.action_link
+  ) {
+    console.error(
+      "Unable to generate account deletion email link:",
+      linkError ?? "Generated link did not match the authenticated account.",
+    );
+    const { error: cleanupError } = await adminClient
+      .from("account_deletion_requests")
+      .delete()
+      .eq("token_hash", hashConfirmationToken(token));
+    if (cleanupError) {
+      console.error("Unable to clear an unsent deletion confirmation:", cleanupError);
+    }
+    throw new AccountDeletionError(
+      "Unable to prepare the confirmation email. Please try again.",
+      500,
+    );
+  }
+
+  const confirmationId = hashConfirmationToken(token);
+  try {
+    await sendAccountDeletionEmail(
+      email,
+      linkData.properties.action_link,
+      userId,
+      confirmationId,
+    );
+  } catch (sendError) {
+    console.error("Unable to send account deletion confirmation email:", sendError);
+    const { error: cleanupError } = await adminClient
+      .from("account_deletion_requests")
+      .delete()
+      .eq("token_hash", confirmationId);
+    if (cleanupError) {
+      console.error("Unable to clear an unsent deletion confirmation:", cleanupError);
+    }
+    throw new AccountDeletionError(
+      "Unable to send the confirmation email. Please try again.",
+      502,
+    );
+  }
 }
 
 export async function consumeAccountDeletionConfirmation(

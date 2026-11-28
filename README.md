@@ -96,12 +96,18 @@ production.
    - Password: a Resend API key
    - Sender email: `info@supaside.store`
    - Sender name: `Supaside`
-3. Keep Supabase's magic-link email template using `{{ .ConfirmationURL }}`.
-   The sign-up callback sends a separate welcome email from
-   `Supaside <info@supaside.store>` after the email link is verified.
-4. Add `RESEND_API_KEY` to `.env.local` and your deployment environment. This
-   key is used only by the server-side welcome-email sender. Do not commit the
-   actual key.
+3. In **Authentication → Email Templates**, use
+   `supabase/templates/magic_link.html` for the Magic Link template and
+   `supabase/templates/confirmation.html` for Confirm signup. Set their
+   subjects to match the subjects in `supabase/config.toml`. The config and
+   template files also configure local Supabase; update the dashboard templates
+   separately for production.
+4. Sign-in emails use Supabase's rate-limited magic-link flow. Account-deletion
+   confirmation emails are sent by the server through Resend with a
+   Supabase-generated, one-use link. The sign-up callback sends a separate
+   welcome email after the email link is verified.
+5. Add `RESEND_API_KEY` to `.env.local` and your deployment environment. It is
+   used only by server-side email senders. Do not commit the actual key.
 
 `orders@supaside.store` can be used as the sender for future order emails; the
 store does not yet have an implemented checkout/order-email flow.

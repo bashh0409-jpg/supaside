@@ -109,7 +109,6 @@ export default function LoginForm() {
     setPendingMethod("email");
     try {
       const emailRedirectTo = new URL("/auth/callback", window.location.origin);
-      emailRedirectTo.searchParams.set("welcome", "1");
 
       const { error } = await supabase.auth.signInWithOtp({
         email,

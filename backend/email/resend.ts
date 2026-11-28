@@ -92,3 +92,72 @@ export async function sendWelcomeEmail(
     );
   }
 }
+
+export async function sendAccountDeletionEmail(
+  to: string,
+  actionLink: string,
+  userId: string,
+  confirmationId: string,
+) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const greeting = "Hi there,";
+  const text = [
+    greeting,
+    "",
+    "We received a request to permanently delete your Supaside account.",
+    "Use the secure link below to confirm. This link expires in 15 minutes and can only be used once.",
+    "",
+    `Confirm account deletion: ${actionLink}`,
+    "",
+    "If you did not request this, you can ignore this email. Your account will remain active.",
+    "",
+    `Questions? Reply to this email or write to ${SUPPORT_EMAIL}.`,
+    "",
+    "The Supaside team",
+  ].join("\n");
+
+  const html =
+    '<div style="background:#f5f5f5;padding:32px 16px;font-family:Arial,sans-serif;color:#18181b">' +
+    '<div style="max-width:520px;margin:0 auto;background:#ffffff;padding:32px">' +
+    `<p style="margin:0 0 24px"><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
+    `<p style="margin:0 0 16px">${escapeHtml(greeting)}</p>` +
+    '<p style="margin:0 0 12px;font-size:20px;font-weight:700">Confirm your account deletion</p>' +
+    '<p style="margin:0 0 24px;line-height:1.6">We received a request to permanently delete your Supaside account. This link expires in 15 minutes and can only be used once.</p>' +
+    `<p style="margin:0 0 24px"><a href="${escapeHtml(actionLink)}" style="display:inline-block;background:#18181b;color:#ffffff;padding:12px 20px;text-decoration:none;font-weight:700">Confirm account deletion</a></p>` +
+    '<p style="margin:0 0 20px;line-height:1.6">If you did not request this, you can ignore this email. Your account will remain active.</p>' +
+    `<p style="margin:0;line-height:1.6">Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color:#18181b">${SUPPORT_EMAIL}</a>.</p>` +
+    '<p style="margin:24px 0 0">The Supaside team</p>' +
+    "</div></div>";
+
+  const resend = new Resend(apiKey);
+  const logo = await readFile(LOGO_PATH);
+  const { error } = await resend.emails.send(
+    {
+      from: `Supaside <${FROM_EMAIL}>`,
+      to,
+      replyTo: SUPPORT_EMAIL,
+      subject: "Confirm your Supaside account deletion",
+      text,
+      html,
+      attachments: [
+        {
+          content: logo,
+          filename: "supaside-logo.jpg",
+          contentType: "image/jpeg",
+          contentId: LOGO_CONTENT_ID,
+        },
+      ],
+    },
+    { idempotencyKey: `account-deletion/${userId}/${confirmationId}` },
+  );
+
+  if (error) {
+    throw new Error(
+      `Resend could not send the account deletion email: ${error.message}`,
+    );
+  }
+}

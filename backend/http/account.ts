@@ -232,9 +232,13 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const token = await createAccountDeletionConfirmation(user.id);
+    await createAccountDeletionConfirmation(
+      user.id,
+      user.email,
+      request.nextUrl.origin,
+    );
     return NextResponse.json(
-      { token, email: user.email },
+      { email: user.email },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

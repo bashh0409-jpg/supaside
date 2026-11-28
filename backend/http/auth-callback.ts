@@ -107,6 +107,7 @@ export async function GET(request: NextRequest) {
   }
 
   const shouldSendWelcomeEmail =
+    data.user?.user_metadata.signup_flow === "email" ||
     request.nextUrl.searchParams.get("welcome") === "1";
   if (shouldSendWelcomeEmail) {
     if (!data.user?.email) {
