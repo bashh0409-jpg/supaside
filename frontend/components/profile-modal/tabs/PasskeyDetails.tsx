@@ -165,7 +165,7 @@ export default function PasskeyDetails() {
         <table className="w-full min-w-[700px] border-collapse text-left text-xs">
           <caption className="sr-only">Your saved passkeys</caption>
           <thead>
-            <tr className="mute border-b border-gray-200 text-xs uppercase">
+            <tr className="mute  text-xs uppercase">
               <th scope="col" className="pb-3 pr-4 font-semibold">
                 Type
               </th>

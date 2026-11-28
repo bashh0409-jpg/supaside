@@ -8,6 +8,7 @@ import { MdOutlineClose } from "react-icons/md";
 import { createSupabaseBrowserClient } from "../lib/supabase/browser";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
 import { PROFILE_TABS, type ProfileTab } from "./profile-modal/types";
+import NotificationSettings from "./profile-modal/NotificationSettings";
 import AccountTab from "./profile-modal/tabs/AccountTab";
 import ShippingTab from "./profile-modal/tabs/ShippingTab";
 import OrdersTab from "./profile-modal/tabs/OrdersTab";
@@ -41,6 +42,7 @@ export default function ProfileModal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>("Account");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [signOutPending, setSignOutPending] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
 
@@ -91,6 +93,7 @@ export default function ProfileModal({
         onReverseComplete: () => {
           gsap.set(modal, { autoAlpha: 0 });
           setActiveTab("Account");
+          setSettingsOpen(false);
           setSignOutError(null);
         },
       });
@@ -182,11 +185,14 @@ export default function ProfileModal({
                 type="button"
                 role="tab"
                 id={getTabId(tab)}
-                aria-selected={activeTab === tab}
+                aria-selected={!settingsOpen && activeTab === tab}
                 aria-controls={getPanelId(tab)}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => {
+                  setActiveTab(tab);
+                  setSettingsOpen(false);
+                }}
                 className={`shrink-0 cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
-                  activeTab === tab ? "mute" : ""
+                  !settingsOpen && activeTab === tab ? "mute" : ""
                 }`}
               >
                 {tab}
@@ -197,7 +203,19 @@ export default function ProfileModal({
             <img src="/logo.jpg" alt="Logo" className="ml-2 h-6 w-auto" />
           </span>
           <div className="flex items-center p-2 sm:gap-8">
-            <span className="text-sm font-semibold">Settings</span>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((current) => !current)}
+              aria-expanded={settingsOpen}
+              aria-controls={
+                settingsOpen ? "profile-notification-settings" : undefined
+              }
+              className={`cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
+                settingsOpen ? "mute" : ""
+              }`}
+            >
+              Settings
+            </button>
             <button
               type="button"
               onClick={handleSignOut}
@@ -221,7 +239,7 @@ export default function ProfileModal({
             role="tabpanel"
             id={getPanelId(tab)}
             aria-labelledby={getTabId(tab)}
-            hidden={activeTab !== tab}
+            hidden={settingsOpen || activeTab !== tab}
             className="mt-20 flex w-full flex-col gap-2"
           >
             {tab === "Account" && <AccountTab user={user} />}
@@ -231,6 +249,11 @@ export default function ProfileModal({
             {tab === "Help Center" && <HelpCenterTab />}
           </div>
         ))}
+        {settingsOpen && (
+          <div className="mt-20 w-full">
+            <NotificationSettings userId={user.id} />
+          </div>
+        )}
       </section>
     </div>
   );

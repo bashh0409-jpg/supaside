@@ -61,10 +61,13 @@ as well.
 
 ### Profile data
 
-The account form stores names and phone numbers in `public.profiles`; the
-Shipping tab stores the user's default address in `public.addresses`. Apply the
-profile, address access, and account-deletion migrations to your Supabase
-project with `supabase db push` after linking the project. Account deletion
+The account form stores names and phone numbers in `public.profiles`; email
+preferences for promotions, account/security alerts, returns, restocks, and new
+products are stored there too. Order and shipping notifications are always on.
+The Shipping tab stores the user's default address in `public.addresses`.
+Apply the profile, notification, address-access, and account-deletion
+migrations to your Supabase project with `supabase db push` after linking the
+project. Account deletion
 also requires `SUPABASE_SERVICE_ROLE_KEY` in the server environment. Keep it
 secret and never prefix it with `NEXT_PUBLIC_`.
 
