@@ -24,10 +24,10 @@ function getLastExportAt(value: unknown) {
   if (
     typeof value === "object" &&
     value !== null &&
-    "last_data_export_at" in value &&
-    typeof value.last_data_export_at === "string"
+    "exportedAt" in value &&
+    typeof value.exportedAt === "string"
   ) {
-    return value.last_data_export_at;
+    return value.exportedAt;
   }
   return null;
 }
