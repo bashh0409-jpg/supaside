@@ -169,12 +169,12 @@ export default function PasskeyDetails() {
         </button>
       </div>
       {errorMessage && (
-        <p role="alert" className="mb-2 text-xs font-medium text-red-600">
+        <p role="alert" className="mt-2 text-xs font-medium text-red-600">
           {errorMessage}
         </p>
       )}
       {successMessage && (
-        <p role="status" className="mb-2 text-xs font-medium">
+        <p role="status" className="mt-2 text-xs font-medium text-green-600">
           {successMessage}
         </p>
       )}
