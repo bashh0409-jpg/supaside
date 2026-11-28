@@ -86,15 +86,13 @@ export default function HelpCenterTab() {
             return (
               <div
                 key={question}
-                className="rounded border border-dashed border-gray-300"
+                className="rounded border border-dashed border-[#036914]/20"
               >
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls={answerId}
-                  onClick={() =>
-                    setOpenQuestion(isOpen ? null : index)
-                  }
+                  onClick={() => setOpenQuestion(isOpen ? null : index)}
                   className="flex w-full items-center justify-between gap-4 p-2 text-left text-sm font-semibold"
                 >
                   <span>{question}</span>
@@ -108,7 +106,10 @@ export default function HelpCenterTab() {
               </div>
             );
           })}
-          <div className="rounded border border-dashed border-gray-300 p-3">
+          <a
+            href="mailto:info@supaside.store"
+            className="rounded border hover:border-[#036914]/50 border-dashed border-[#036914] p-3"
+          >
             <h2 className="text-sm font-semibold">Still need help?</h2>
             <p className="mt-1 text-xs font-semibold leading-relaxed mute">
               Contact us at{" "}
@@ -120,7 +121,7 @@ export default function HelpCenterTab() {
               </a>
               .
             </p>
-          </div>
+          </a>
         </div>
       </div>
     </div>
