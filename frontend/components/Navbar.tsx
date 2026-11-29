@@ -77,7 +77,7 @@ export default function Navbar() {
           <p className="text-sm cursor-pointer font-semibold">Woman</p>
           <p className="hidden cursor-pointer text-sm font-semibold">Sports</p>
         </div>
-        <div className="flex items-center gap-4 p-2 sm:gap-8">
+        <div className="flex items-center  p-2 gap-8">
           <button
             type="button"
             onClick={openCart}

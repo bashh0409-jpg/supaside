@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/shared/supabase/config";
 import { createSupabaseServerClient } from "@/backend/supabase/server";
-import { sendWelcomeEmail } from "@/backend/email/resend";
+import {
+  sendAccountDeletionCompletedEmail,
+  sendWelcomeEmail,
+} from "@/backend/email/resend";
 import {
   AccountDeletionError,
   consumeAccountDeletionConfirmation,
@@ -58,15 +61,39 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      const consumed = await consumeAccountDeletionConfirmation(
+      const deletionConfirmation = await consumeAccountDeletionConfirmation(
         data.user.id,
         deletionToken,
       );
-      if (!consumed) {
+      if (!deletionConfirmation) {
         return redirectToLogin(request, "error=account_deletion_link_invalid");
       }
 
       await deleteAccountForUser(data.user.id);
+      let completionEmailFailed = false;
+      if (!data.user.email) {
+        console.error(
+          "Account deleted, but no email address was available for the confirmation email.",
+        );
+        completionEmailFailed = true;
+      } else {
+        try {
+          await sendAccountDeletionCompletedEmail(
+            data.user.email,
+            data.user.id,
+            deletionConfirmation.confirmationId,
+            deletionConfirmation.requestedAt,
+            deletionConfirmation.requestIp,
+          );
+        } catch (emailError) {
+          console.error(
+            "Account deleted, but the completion email could not be sent:",
+            emailError,
+          );
+          completionEmailFailed = true;
+        }
+      }
+
       const { error: signOutError } = await supabase.auth.signOut({
         scope: "local",
       });
@@ -76,7 +103,10 @@ export async function GET(request: NextRequest) {
           signOutError,
         );
       }
-      return redirectToLogin(request, "account_deleted=1");
+      return redirectToLogin(
+        request,
+        `account_deleted=1${completionEmailFailed ? "&deletion_email=failed" : ""}`,
+      );
     } catch (error) {
       console.error("Unable to complete account deletion from email link:", error);
       if (

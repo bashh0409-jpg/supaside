@@ -63,6 +63,11 @@ export default function PrivacyPage() {
           to it. You can turn push notifications off in your account settings or
           revoke permission in your browser.
         </p>
+        <p className={legalParagraphClass}>
+          When you request account deletion, we record the request time and
+          source IP address with the confirmation request. If the deletion is
+          completed, these details appear in the confirmation email.
+        </p>
       </section>
 
       <section className={legalSectionClass}>

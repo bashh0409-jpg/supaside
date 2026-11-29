@@ -45,6 +45,14 @@ function getServerAccountDeletedNotice() {
   return null;
 }
 
+function getDeletionEmailStatus() {
+  return new URLSearchParams(window.location.search).get("deletion_email");
+}
+
+function getServerDeletionEmailStatus() {
+  return null;
+}
+
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [pendingMethod, setPendingMethod] = useState<"email" | Provider | null>(
@@ -62,11 +70,22 @@ export default function LoginForm() {
     getAccountDeletedNotice,
     getServerAccountDeletedNotice,
   );
+  const deletionEmailStatus = useSyncExternalStore(
+    subscribeToLocation,
+    getDeletionEmailStatus,
+    getServerDeletionEmailStatus,
+  );
   const callbackError = authErrorMessages[authErrorCode];
   const accountDeletedMessage =
-    accountDeleted === "1" ? "Your account has been permanently deleted." : "";
+    accountDeleted === "1"
+      ? deletionEmailStatus === "failed"
+        ? "Your account was permanently deleted, but we couldn't send the confirmation email. Contact info@supaside.store for help."
+        : "Your account has been permanently deleted."
+      : "";
   const displayedMessage = message || callbackError || accountDeletedMessage;
-  const displayedIsError = message ? isError : Boolean(callbackError);
+  const displayedIsError = message
+    ? isError
+    : Boolean(callbackError) || deletionEmailStatus === "failed";
 
   function showMessage(message: string) {
     setIsError(false);

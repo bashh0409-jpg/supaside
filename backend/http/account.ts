@@ -1,3 +1,4 @@
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/shared/supabase/config";
 import {
@@ -9,6 +10,22 @@ import {
   AccountDeletionError,
   createAccountDeletionConfirmation,
 } from "@/backend/account-deletion";
+
+function getRequestIp(request: NextRequest) {
+  const candidates = [
+    request.headers.get("x-real-ip"),
+    request.headers.get("x-forwarded-for")?.split(",")[0],
+  ];
+
+  for (const candidate of candidates) {
+    const ip = candidate?.trim();
+    if (ip && isIP(ip)) {
+      return ip;
+    }
+  }
+
+  return null;
+}
 
 export async function GET() {
   const config = getSupabaseConfig();
@@ -120,6 +137,7 @@ export async function POST(request: NextRequest) {
       user.id,
       user.email,
       request.nextUrl.origin,
+      getRequestIp(request),
     );
     return NextResponse.json(
       { email: user.email },

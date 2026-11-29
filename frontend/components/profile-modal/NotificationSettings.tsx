@@ -52,7 +52,8 @@ export default function NotificationSettings({
           securityAlerts: data.email_security_alerts ?? true,
           returnsRefunds: data.email_returns_refunds ?? false,
           backInStock: data.email_back_in_stock ?? false,
-          newProductAnnouncements: data.email_new_product_announcements ?? false,
+          newProductAnnouncements:
+            data.email_new_product_announcements ?? false,
         };
         if (active) {
           setPreferences(loadedPreferences);
@@ -104,8 +105,7 @@ export default function NotificationSettings({
           email_security_alerts: preferences.securityAlerts,
           email_returns_refunds: preferences.returnsRefunds,
           email_back_in_stock: preferences.backInStock,
-          email_new_product_announcements:
-            preferences.newProductAnnouncements,
+          email_new_product_announcements: preferences.newProductAnnouncements,
         },
         { onConflict: "id" },
       );
@@ -149,7 +149,9 @@ export default function NotificationSettings({
 
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[700px] border-collapse text-left text-xs">
-            <caption className="sr-only">Email notification preferences</caption>
+            <caption className="sr-only">
+              Email notification preferences
+            </caption>
             <thead>
               <tr className="mute  text-xs uppercase">
                 {["Notification", "Type", "Channel", "Enabled"].map(
@@ -187,7 +189,7 @@ export default function NotificationSettings({
                         aria-label="Order and shipping updates are always enabled by email"
                         checked
                         disabled
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 accent-[#036914]"
                       />
                     </td>
                   </tr>
@@ -209,7 +211,7 @@ export default function NotificationSettings({
                           updatePreference("promotions", event.target.checked)
                         }
                         disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 text  accent-[#036914]"
                       />
                     </td>
                   </tr>
@@ -234,7 +236,7 @@ export default function NotificationSettings({
                           )
                         }
                         disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 accent-[#036914]"
                       />
                     </td>
                   </tr>
@@ -260,7 +262,7 @@ export default function NotificationSettings({
                           )
                         }
                         disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 accent-[#036914]"
                       />
                     </td>
                   </tr>
@@ -282,7 +284,7 @@ export default function NotificationSettings({
                           updatePreference("backInStock", event.target.checked)
                         }
                         disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 accent-[#036914]"
                       />
                     </td>
                   </tr>
@@ -307,7 +309,7 @@ export default function NotificationSettings({
                           )
                         }
                         disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-black"
+                        className="h-4 w-4 accent-[#036914]"
                       />
                     </td>
                   </tr>

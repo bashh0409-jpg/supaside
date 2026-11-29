@@ -1,6 +1,7 @@
 CREATE TABLE public.account_deletion_requests (
   user_id uuid NOT NULL,
   token_hash text NOT NULL,
+  request_ip inet,
   expires_at timestamp with time zone NOT NULL,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   CONSTRAINT account_deletion_requests_pkey PRIMARY KEY (token_hash),

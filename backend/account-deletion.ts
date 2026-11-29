@@ -14,6 +14,12 @@ export class AccountDeletionError extends Error {
   }
 }
 
+export type AccountDeletionConfirmation = {
+  confirmationId: string;
+  requestedAt: string;
+  requestIp: string | null;
+};
+
 function getAdminClient() {
   const adminClient = createServiceRoleClient();
   if (!adminClient) {
@@ -46,6 +52,7 @@ export async function createAccountDeletionConfirmation(
   userId: string,
   email: string,
   origin: string,
+  requestIp: string | null,
 ) {
   const adminClient = getAdminClient();
   const { data: recentRequest, error: recentRequestError } = await adminClient
@@ -86,6 +93,7 @@ export async function createAccountDeletionConfirmation(
     user_id: userId,
     token_hash: hashConfirmationToken(token),
     expires_at: new Date(Date.now() + CONFIRMATION_LIFETIME_MS).toISOString(),
+    request_ip: requestIp,
   });
   if (error) {
     console.error("Unable to create account deletion confirmation:", error);
@@ -154,7 +162,7 @@ export async function createAccountDeletionConfirmation(
 export async function consumeAccountDeletionConfirmation(
   userId: string,
   token: string,
-) {
+): Promise<AccountDeletionConfirmation | null> {
   const adminClient = getAdminClient();
   const { data, error } = await adminClient
     .from("account_deletion_requests")
@@ -162,7 +170,7 @@ export async function consumeAccountDeletionConfirmation(
     .eq("user_id", userId)
     .eq("token_hash", hashConfirmationToken(token))
     .gt("expires_at", new Date().toISOString())
-    .select("user_id")
+    .select("token_hash, created_at, request_ip")
     .maybeSingle();
 
   if (error) {
@@ -173,7 +181,13 @@ export async function consumeAccountDeletionConfirmation(
     );
   }
 
-  return Boolean(data);
+  return data
+    ? {
+        confirmationId: data.token_hash,
+        requestedAt: data.created_at,
+        requestIp: data.request_ip,
+      }
+    : null;
 }
 
 export async function deleteAccountForUser(userId: string) {

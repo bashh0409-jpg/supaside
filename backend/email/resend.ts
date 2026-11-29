@@ -161,3 +161,87 @@ export async function sendAccountDeletionEmail(
     );
   }
 }
+
+export async function sendAccountDeletionCompletedEmail(
+  to: string,
+  userId: string,
+  confirmationId: string,
+  requestedAt: string,
+  requestIp: string | null,
+) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const requestDate = new Date(requestedAt);
+  if (Number.isNaN(requestDate.getTime())) {
+    throw new Error("Account deletion request time is invalid");
+  }
+
+  const requestTime = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "UTC",
+  }).format(requestDate);
+  const sourceDetails = requestIp
+    ? `originating from IP address ${requestIp} `
+    : "";
+  const confirmationMessage =
+    `Your request for account deletion ${sourceDetails}at ${requestTime} UTC ` +
+    "has been confirmed, and all account data has been deleted.";
+  const text = [
+    "Hello,",
+    "",
+    confirmationMessage,
+    "",
+    "We are sad to see you leave.",
+    "",
+    "If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.",
+    "",
+    "The Supaside team",
+  ].join("\n");
+
+  const html =
+    '<div style="background:#f5f5f5;padding:32px 16px;font-family:Arial,sans-serif;color:#18181b">' +
+    '<div style="max-width:520px;margin:0 auto;background:#ffffff;padding:32px">' +
+    `<p style="margin:0 0 24px"><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
+    '<p style="margin:0 0 16px">Hello,</p>' +
+    '<p style="margin:0 0 12px;font-size:20px;font-weight:700">Account deletion confirmed</p>' +
+    `<p style="margin:0 0 24px;line-height:1.6">${escapeHtml(confirmationMessage)}</p>` +
+    '<p style="margin:0 0 16px;line-height:1.6">We are sad to see you leave.</p>' +
+    '<p style="margin:0;line-height:1.6">If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.</p>' +
+    '<p style="margin:24px 0 0">The Supaside team</p>' +
+    "</div></div>";
+
+  const resend = new Resend(apiKey);
+  const logo = await readFile(LOGO_PATH);
+  const { error } = await resend.emails.send(
+    {
+      from: `Supaside <${FROM_EMAIL}>`,
+      to,
+      replyTo: SUPPORT_EMAIL,
+      subject: "Your Supaside account has been deleted",
+      text,
+      html,
+      attachments: [
+        {
+          content: logo,
+          filename: "supaside-logo.jpg",
+          contentType: "image/jpeg",
+          contentId: LOGO_CONTENT_ID,
+        },
+      ],
+    },
+    {
+      idempotencyKey: `account-deletion-completed/${userId}/${confirmationId}`,
+    },
+  );
+
+  if (error) {
+    throw new Error(
+      `Resend could not send the account deletion completion email: ${error.message}`,
+    );
+  }
+}
