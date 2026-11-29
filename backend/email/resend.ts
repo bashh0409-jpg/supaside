@@ -121,17 +121,14 @@ export async function sendAccountDeletionEmail(
   ].join("\n");
 
   const html =
-    '<div style="background:#f5f5f5;padding:32px 16px;font-family:Arial,sans-serif;color:#18181b">' +
-    '<div style="max-width:520px;margin:0 auto;background:#ffffff;padding:32px">' +
-    `<p style="margin:0 0 24px"><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
-    `<p style="margin:0 0 16px">${escapeHtml(greeting)}</p>` +
-    '<p style="margin:0 0 12px;font-size:20px;font-weight:700">Confirm your account deletion</p>' +
-    '<p style="margin:0 0 24px;line-height:1.6">We received a request to permanently delete your Supaside account. This link expires in 15 minutes and can only be used once.</p>' +
-    `<p style="margin:0 0 24px"><a href="${escapeHtml(actionLink)}" style="display:inline-block;background:#18181b;color:#ffffff;padding:12px 20px;text-decoration:none;font-weight:700">Confirm account deletion</a></p>` +
-    '<p style="margin:0 0 20px;line-height:1.6">If you did not request this, you can ignore this email. Your account will remain active.</p>' +
-    `<p style="margin:0;line-height:1.6">Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color:#18181b">${SUPPORT_EMAIL}</a>.</p>` +
-    '<p style="margin:24px 0 0">The Supaside team</p>' +
-    "</div></div>";
+    `<p><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
+    `<p>${escapeHtml(greeting)}</p>` +
+    "<p>We received a request to permanently delete your Supaside account.</p>" +
+    "<p>Use the secure link below to confirm. This link expires in 15 minutes and can only be used once.</p>" +
+    `<p><a href="${escapeHtml(actionLink)}">Confirm account deletion</a></p>` +
+    "<p>If you did not request this, you can ignore this email. Your account will remain active.</p>" +
+    `<p>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
+    "<p>The Supaside team</p>";
 
   const resend = new Resend(apiKey);
   const logo = await readFile(LOGO_PATH);
@@ -204,16 +201,12 @@ export async function sendAccountDeletionCompletedEmail(
   ].join("\n");
 
   const html =
-    '<div style="background:#f5f5f5;padding:32px 16px;font-family:Arial,sans-serif;color:#18181b">' +
-    '<div style="max-width:520px;margin:0 auto;background:#ffffff;padding:32px">' +
-    `<p style="margin:0 0 24px"><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
-    '<p style="margin:0 0 16px">Hello,</p>' +
-    '<p style="margin:0 0 12px;font-size:20px;font-weight:700">Account deletion confirmed</p>' +
-    `<p style="margin:0 0 24px;line-height:1.6">${escapeHtml(confirmationMessage)}</p>` +
-    '<p style="margin:0 0 16px;line-height:1.6">We are sad to see you leave.</p>' +
-    '<p style="margin:0;line-height:1.6">If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.</p>' +
-    '<p style="margin:24px 0 0">The Supaside team</p>' +
-    "</div></div>";
+    `<p><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
+    "<p>Hello,</p>" +
+    `<p>${escapeHtml(confirmationMessage)}</p>` +
+    "<p>We are sad to see you leave.</p>" +
+    "<p>If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.</p>" +
+    "<p>The Supaside team</p>";
 
   const resend = new Resend(apiKey);
   const logo = await readFile(LOGO_PATH);
