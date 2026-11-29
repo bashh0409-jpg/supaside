@@ -105,6 +105,7 @@ export default function HeroVideo({ playbackId }: { playbackId?: string }) {
         style={{
           width: "100%",
           height: "100%",
+          "--controls": "none",
           "--media-object-fit": "cover",
         }}
       />
