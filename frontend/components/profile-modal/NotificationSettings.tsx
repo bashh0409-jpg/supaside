@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
+import PushNotificationSettings from "./PushNotificationSettings";
 
 type NotificationPreferences = {
   promotions: boolean;
@@ -357,6 +358,7 @@ export default function NotificationSettings({
             {saving ? "Saving…" : "Save"}
           </button>
         </div>
+        <PushNotificationSettings />
       </section>
     </div>
   );

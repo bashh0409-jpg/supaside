@@ -25,7 +25,7 @@ export default function PrivacyPage() {
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
               Privacy Policy
             </h1>
-            <p className={paragraphClass}>Last updated: November 26, 2026</p>
+            <p className={paragraphClass}>Last updated: November 29, 2026</p>
             <p className={paragraphClass}>
               This policy explains what information Supaside processes when you
               visit our website or use its account features.
@@ -47,6 +47,12 @@ export default function PrivacyPage() {
               remains available on that device. The current cart is not
               connected to an order or checkout system.
             </p>
+            <p className={paragraphClass}>
+              If you enable browser push notifications, we store that
+              browser&apos;s push subscription and encryption keys so we can
+              deliver notifications to it. You can turn push notifications off
+              in your account settings or revoke permission in your browser.
+            </p>
           </section>
 
           <section className={sectionClass}>
@@ -56,20 +62,23 @@ export default function PrivacyPage() {
               session, and help protect the service. We use cart information
               only to display and update your cart in the browser. We send
               account verification links and, after a new account is verified, a
-              welcome email.
+              welcome email. If you opt in to browser push, we use the
+              subscription only to deliver Supaside notifications.
             </p>
           </section>
 
           <section className={sectionClass}>
             <h2 className={headingClass}>Service providers and sharing</h2>
             <p className={paragraphClass}>
-              Supabase provides authentication and related account
-              infrastructure. Google or another provider processes sign-in when
-              you choose that option. Resend delivers authentication and welcome
-              emails. These providers process information as needed to provide
-              their services and under their own privacy terms. We do not sell
-              personal information or use Google sign-in information for
-              advertising.
+              Supabase provides authentication, account storage, and push
+              subscription storage. Google or another provider processes
+              sign-in when you choose that option. Resend delivers
+              authentication and welcome emails. Your browser&apos;s push
+              delivery service (such as Apple, Google, or Mozilla) processes
+              push subscriptions and messages to deliver notifications. These
+              providers process information under their own privacy terms. We
+              do not sell personal information or use Google sign-in
+              information for advertising.
             </p>
           </section>
 

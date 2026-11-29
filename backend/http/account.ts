@@ -60,6 +60,7 @@ export async function GET() {
       wishlistResult,
       reviewResult,
       passkeyResult,
+      pushSubscriptionResult,
     ] = await Promise.all([
       adminClient
         .from("profiles")
@@ -94,6 +95,10 @@ export async function GET() {
         .select("id, product_id, rating, body, created_at")
         .eq("user_id", user.id),
       sessionClient.auth.passkey.list(),
+      adminClient
+        .from("push_subscriptions")
+        .select("endpoint, p256dh, auth, created_at, updated_at")
+        .eq("user_id", user.id),
     ]);
 
     const queryError = [
@@ -104,6 +109,7 @@ export async function GET() {
       wishlistResult.error,
       reviewResult.error,
       passkeyResult.error,
+      pushSubscriptionResult.error,
     ].find(Boolean);
     if (queryError) {
       console.error("Unable to load account data for export:", queryError);
@@ -194,6 +200,7 @@ export async function GET() {
         wishlistItems: wishlistResult.data ?? [],
         reviews: reviewResult.data ?? [],
         passkeys: passkeyResult.data ?? [],
+        pushSubscriptions: pushSubscriptionResult.data ?? [],
       },
       { headers: { "Cache-Control": "no-store" } },
     );

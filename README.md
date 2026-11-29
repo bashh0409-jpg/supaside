@@ -73,6 +73,21 @@ secret and never prefix it with `NEXT_PUBLIC_`. Account deletion uses a
 three-tap confirmation followed by a one-time email link; apply the account
 deletion email confirmation migration before enabling this flow.
 
+### Browser push notifications
+
+Apply the push subscription migration with `supabase db push`. Generate one
+VAPID key pair with `npx web-push generate-vapid-keys`, then add the public key
+as `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and the private key as `VAPID_PRIVATE_KEY`
+in `.env.local` and your deployment environment. Set
+`VAPID_SUBJECT=mailto:info@supaside.store`. Keep the private key server-side;
+never commit it or use a `NEXT_PUBLIC_` prefix.
+
+Signed-in users can enable or disable browser push notifications from their
+profile settings. Push subscriptions are stored server-side and included
+in account data exports. The server-side sender is ready for future event
+handlers; the current storefront has no checkout or order-status event flow to
+send real order updates yet.
+
 Enable the Email, Google, Apple, and X / Twitter (OAuth 2.0) providers under
 **Authentication → Sign In / Providers** in Supabase. Configure each OAuth
 provider's credentials there. For X, use its OAuth 2.0 client ID and client
