@@ -1,7 +1,6 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/shared/supabase/config";
+import { createSupabaseServerClient } from "@/backend/supabase/server";
 import { sendWelcomeEmail } from "@/backend/email/resend";
 import {
   AccountDeletionError,
@@ -40,19 +39,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const cookieStore = await cookies();
-  const supabase = createServerClient(config.url, config.key, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          cookieStore.set(name, value, options);
-        });
-      },
-    },
-  });
+  const supabase = await createSupabaseServerClient(config);
 
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {

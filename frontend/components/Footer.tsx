@@ -46,21 +46,21 @@ const Footer = () => {
         </div>
       </div>
       <div className=" w-full grid grid-cols-4 text-white p-4">
-        <p className="text-sm  cursor-pointer font-semibold duration-500 hover:bg-blue-700 p-1">
+        <p className="text-sm  cursor-pointer font-semibold duration-500 hover:bg-[#036914] p-1">
           ©Supaside. All rights reserved{" "}
         </p>
-        <p className="text-sm  cursor-pointer font-semibold duration-500 hover:bg-blue-700 p-1">
+        <p className="text-sm  cursor-pointer font-semibold duration-500 hover:bg-[#036914] p-1">
           ©2026
         </p>
         <Link
           href="/terms"
-          className="text-sm  cursor-pointer hover:bg-blue-700 p-1 duration-500 font-semibold"
+          className="text-sm  cursor-pointer hover:bg-[#036914] p-1 duration-500 font-semibold"
         >
           Terms of use
         </Link>
         <Link
           href="/privacy"
-          className="text-sm cursor-pointer hover:bg-blue-700 p-1 duration-500 font-semibold"
+          className="text-sm cursor-pointer hover:bg-[#036914] p-1 duration-500 font-semibold"
         >
           Privacy policy
         </Link>

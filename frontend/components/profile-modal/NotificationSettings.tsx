@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
+import {
+  getCachedProfile,
+  invalidateCachedProfile,
+} from "../../lib/profile-cache";
+import ProfileTabLayout from "./ProfileTabLayout";
 import PushNotificationSettings from "./PushNotificationSettings";
 
 type NotificationPreferences = {
@@ -40,29 +45,14 @@ export default function NotificationSettings({
 
     async function loadPreferences() {
       try {
-        const supabase = createSupabaseBrowserClient();
-        if (!supabase) {
-          throw new Error("Supabase is not configured");
-        }
-
-        const { data, error } = await supabase
-          .from("profiles")
-          .select(
-            "email_promotions, email_security_alerts, email_returns_refunds, email_back_in_stock, email_new_product_announcements",
-          )
-          .eq("id", userId)
-          .maybeSingle();
-        if (error) {
-          throw error;
-        }
+        const data = await getCachedProfile(userId);
 
         const loadedPreferences = {
-          promotions: data?.email_promotions ?? false,
-          securityAlerts: data?.email_security_alerts ?? true,
-          returnsRefunds: data?.email_returns_refunds ?? false,
-          backInStock: data?.email_back_in_stock ?? false,
-          newProductAnnouncements:
-            data?.email_new_product_announcements ?? false,
+          promotions: data.email_promotions ?? false,
+          securityAlerts: data.email_security_alerts ?? true,
+          returnsRefunds: data.email_returns_refunds ?? false,
+          backInStock: data.email_back_in_stock ?? false,
+          newProductAnnouncements: data.email_new_product_announcements ?? false,
         };
         if (active) {
           setPreferences(loadedPreferences);
@@ -123,6 +113,7 @@ export default function NotificationSettings({
         throw error;
       }
 
+      invalidateCachedProfile(userId);
       setSavedPreferences(preferences);
       setSuccessMessage("Notification preferences saved.");
     } catch (error) {
@@ -146,18 +137,11 @@ export default function NotificationSettings({
       savedPreferences.newProductAnnouncements;
 
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <figure>
-        <img
-          src="/logo.jpg"
-          className="w-50 aspect-[4/5] object-cover"
-          alt="Profile Image"
-        />
-      </figure>
+    <ProfileTabLayout>
       <section
         id="profile-notification-settings"
         aria-labelledby="notification-settings-title"
-        className="col-span-2 w-full"
+        className="w-full"
       >
         <h2 id="notification-settings-title" className="hidden">
           Email notifications
@@ -184,15 +168,11 @@ export default function NotificationSettings({
             <tbody>
               {loading ? (
                 <tr>
-                  <td
-                    colSpan={4}
-                    className="py-4 font-semibold mute"
-                  >
-                    
-                  </td>
+                  <td colSpan={4} className="py-4 font-semibold mute" />
                 </tr>
               ) : (
-                <> <tr className="border-b border-gray-200 font-semibold">
+                <>
+                  <tr className="border-b border-gray-200 font-semibold">
                     <th
                       scope="row"
                       className="py-3 pr-4 text-left font-semibold"
@@ -258,7 +238,7 @@ export default function NotificationSettings({
                       />
                     </td>
                   </tr>
-                 
+
                   <tr className="border-b border-gray-200 font-semibold">
                     <th
                       scope="row"
@@ -360,6 +340,6 @@ export default function NotificationSettings({
         </div>
         <PushNotificationSettings />
       </section>
-    </div>
+    </ProfileTabLayout>
   );
 }

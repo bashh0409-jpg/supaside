@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
-import { getSupabaseConfig } from "@/shared/supabase/config";
 import { sendAccountDeletionEmail } from "@/backend/email/resend";
+import { createServiceRoleClient } from "@/backend/supabase/server";
 
 const CONFIRMATION_LIFETIME_MS = 15 * 60 * 1000;
 
@@ -16,21 +15,15 @@ export class AccountDeletionError extends Error {
 }
 
 function getAdminClient() {
-  const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceRoleKey) {
+  const adminClient = createServiceRoleClient();
+  if (!adminClient) {
     throw new AccountDeletionError(
       "Account deletion is unavailable. Please try again later.",
       503,
     );
   }
 
-  return createClient(config.url, serviceRoleKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
+  return adminClient;
 }
 
 function hashConfirmationToken(token: string) {

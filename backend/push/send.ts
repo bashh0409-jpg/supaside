@@ -1,10 +1,9 @@
-import { createClient } from "@supabase/supabase-js";
 import {
   sendNotification,
   setVapidDetails,
   type PushSubscription,
 } from "web-push";
-import { getSupabaseConfig } from "@/shared/supabase/config";
+import { createServiceRoleClient } from "@/backend/supabase/server";
 import type { PushDatabase } from "./database";
 
 type PushPayload = {
@@ -17,20 +16,14 @@ type PushPayload = {
 export class PushConfigurationError extends Error {}
 
 function getAdminClient() {
-  const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceRoleKey) {
+  const adminClient = createServiceRoleClient<PushDatabase>();
+  if (!adminClient) {
     throw new PushConfigurationError(
       "Push delivery is not configured on the server.",
     );
   }
 
-  return createClient<PushDatabase>(config.url, serviceRoleKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
+  return adminClient;
 }
 
 function configureVapid() {

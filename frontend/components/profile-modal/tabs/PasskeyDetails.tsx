@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FaApple, FaGoogle } from "react-icons/fa6";
 import { MdComputer, MdQrCode2, MdVpnKey } from "react-icons/md";
+import { formatDate } from "../../../lib/format-date";
 import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
 
 type Passkey = {
@@ -29,22 +30,6 @@ function getPasskeyIcon(friendlyName: string | undefined) {
   }
 
   return { Icon: MdVpnKey, label: "Passkey" };
-}
-
-function formatDate(value: string | null | undefined) {
-  if (!value) {
-    return "Not available";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "Not available";
-  }
-
-  return new Intl.DateTimeFormat("en-ZA", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  }).format(date);
 }
 
 export default function PasskeyDetails() {
@@ -242,10 +227,16 @@ export default function PasskeyDetails() {
                       {passkey.friendly_name?.trim() || "Passkey"}
                     </td>
                     <td className="py-3 pr-4">
-                      {formatDate(passkey.created_at)}
+                      {formatDate(passkey.created_at, {
+                        fallback: "Not available",
+                        timeZone: "UTC",
+                      })}
                     </td>
                     <td className="py-3 pr-4">
-                      {formatDate(passkey.last_used_at)}
+                      {formatDate(passkey.last_used_at, {
+                        fallback: "Not available",
+                        timeZone: "UTC",
+                      })}
                     </td>
                   </tr>
                 );

@@ -3,19 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import {
+  getCachedShippingAddresses,
+  invalidateCachedShippingAddresses,
+  type ShippingAddressRecord,
+} from "../../../lib/profile-cache";
 import { useDialogBehavior } from "../../../lib/useDialogBehavior";
-
-type ShippingAddress = {
-  id: number;
-  recipient: string;
-  line1: string;
-  line2: string | null;
-  suburb: string | null;
-  city: string;
-  province: string;
-  postal_code: string;
-  is_default: boolean | null;
-};
 
 type AddressForm = {
   recipient: string;
@@ -88,7 +81,7 @@ export default function ShippingDetails({
   userId,
   showControls = true,
 }: ShippingDetailsProps) {
-  const [addresses, setAddresses] = useState<ShippingAddress[]>([]);
+  const [addresses, setAddresses] = useState<ShippingAddressRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -104,26 +97,9 @@ export default function ShippingDetails({
 
     async function loadAddresses() {
       try {
-        const supabase = createSupabaseBrowserClient();
-        if (!supabase) {
-          throw new Error("Supabase is not configured");
-        }
-
-        const { data, error } = await supabase
-          .from("addresses")
-          .select(
-            "id, recipient, line1, line2, suburb, city, province, postal_code, is_default",
-          )
-          .eq("user_id", userId)
-          .order("is_default", { ascending: false, nullsFirst: false })
-          .order("id", { ascending: true });
-
-        if (error) {
-          throw error;
-        }
-
+        const data = await getCachedShippingAddresses(userId);
         if (active) {
-          setAddresses(data ?? []);
+          setAddresses(data);
         }
       } catch (error) {
         console.error("Unable to load shipping addresses:", error);
@@ -160,7 +136,7 @@ export default function ShippingDetails({
     setModalOpen(true);
   }
 
-  function openEditModal(address: ShippingAddress) {
+  function openEditModal(address: ShippingAddressRecord) {
     setEditingId(address.id);
     setForm({
       recipient: address.recipient,
@@ -213,6 +189,7 @@ export default function ShippingDetails({
       if (error) {
         throw error;
       }
+      invalidateCachedShippingAddresses(userId);
 
       const remaining = addresses.filter((item) => item.id !== editingId);
       if (address?.is_default && remaining.length > 0) {
@@ -322,6 +299,7 @@ export default function ShippingDetails({
           throw error;
         }
 
+        invalidateCachedShippingAddresses(userId);
         setAddresses((current) =>
           current.map((address) => (address.id === editingId ? data : address)),
         );
@@ -343,6 +321,7 @@ export default function ShippingDetails({
           throw error;
         }
 
+        invalidateCachedShippingAddresses(userId);
         setAddresses((current) => [...current, data]);
         setMessage("Shipping details saved.");
       }
@@ -356,7 +335,7 @@ export default function ShippingDetails({
     }
   }
 
-  function formatAddress(address: ShippingAddress) {
+  function formatAddress(address: ShippingAddressRecord) {
     return [address.line1, address.line2, address.suburb]
       .filter(Boolean)
       .join(", ");

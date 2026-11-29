@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import ProfileTabLayout from "../ProfileTabLayout";
 
 const questions = [
   {
@@ -69,15 +70,7 @@ export default function HelpCenterTab() {
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
 
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <figure>
-        <img
-          src="/logo.jpg"
-          className="w-50 aspect-[4/5] object-cover"
-          alt="Profile Image"
-        />
-      </figure>
-      <div className="col-span-2 w-full">
+    <ProfileTabLayout>
         <div className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3">
           {questions.map(({ question, answer }, index) => {
             const isOpen = openQuestion === index;
@@ -117,7 +110,6 @@ export default function HelpCenterTab() {
             </p>
           </a>
         </div>
-      </div>
-    </div>
+    </ProfileTabLayout>
   );
 }

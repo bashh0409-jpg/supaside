@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useCart } from "../../../lib/cart-context";
-import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import { formatDate } from "../../../lib/format-date";
+import {
+  getCachedProfile,
+  invalidateCachedProfile,
+} from "../../../lib/profile-cache";
+import ProfileTabLayout from "../ProfileTabLayout";
 
 type DataTabProps = {
   userId: string;
@@ -32,19 +37,6 @@ function getLastExportAt(value: unknown) {
   return null;
 }
 
-function formatDate(value: string | null) {
-  if (!value) {
-    return "—";
-  }
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return new Intl.DateTimeFormat("en-ZA", { dateStyle: "medium" }).format(date);
-}
-
 export default function DataTab({ userId }: DataTabProps) {
   const { lines: cartLines, ready: cartReady } = useCart();
   const [exportPending, setExportPending] = useState(false);
@@ -63,22 +55,10 @@ export default function DataTab({ userId }: DataTabProps) {
 
     async function loadLastExportAt() {
       try {
-        const supabase = createSupabaseBrowserClient();
-        if (!supabase) {
-          throw new Error("Supabase is not configured");
-        }
-
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("last_data_export_at")
-          .eq("id", userId)
-          .maybeSingle();
-        if (error) {
-          throw error;
-        }
+        const profile = await getCachedProfile(userId);
 
         if (active) {
-          setLastExportAt(data?.last_data_export_at ?? null);
+          setLastExportAt(profile.last_data_export_at);
         }
       } catch (error) {
         console.error("Unable to load the last data export date:", error);
@@ -118,6 +98,7 @@ export default function DataTab({ userId }: DataTabProps) {
         throw new Error("The export date was not returned. Please try again.");
       }
 
+      invalidateCachedProfile(userId);
       const file = new Blob(
         [JSON.stringify({ accountData, localCart: cartLines }, null, 2)],
         { type: "application/json" },
@@ -197,15 +178,7 @@ export default function DataTab({ userId }: DataTabProps) {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-4">
-      <figure>
-        <img
-          src="/logo.jpg"
-          className="w-50 aspect-[4/5] object-cover"
-          alt="Profile Image"
-        />
-      </figure>
-      <div className="col-span-2 w-full">
+    <ProfileTabLayout>
         <section className="flex h-full flex-col">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse text-left text-xs">
@@ -236,7 +209,9 @@ export default function DataTab({ userId }: DataTabProps) {
                     passkeys and browser cart
                   </td>
                   <td className="py-2 pr-4 min-w-[100px] font-semibold">
-                    {exportDateLoading ? "—" : formatDate(lastExportAt)}
+                    {exportDateLoading
+                      ? "—"
+                      : formatDate(lastExportAt, { fallback: "—" })}
                   </td>
                   <td className="py-2 pr-4">
                     <button
@@ -306,7 +281,6 @@ export default function DataTab({ userId }: DataTabProps) {
             </p>
           )}
         </section>
-      </div>
-    </div>
+    </ProfileTabLayout>
   );
 }

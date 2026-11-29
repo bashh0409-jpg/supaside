@@ -1,8 +1,10 @@
-import { createServerClient } from "@supabase/ssr";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseConfig } from "@/shared/supabase/config";
+import {
+  createServiceRoleClient,
+  createSupabaseServerClient,
+} from "@/backend/supabase/server";
 import type { PushDatabase } from "@/backend/push/database";
 
 const noStoreHeaders = { "Cache-Control": "no-store" };
@@ -42,8 +44,8 @@ async function getPushContext(
   }
 
   const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceRoleKey) {
+  const adminClient = createServiceRoleClient<PushDatabase>();
+  if (!config || !adminClient) {
     console.error("Push notifications are not configured on the server.");
     return {
       response: jsonError(
@@ -53,19 +55,7 @@ async function getPushContext(
     };
   }
 
-  const cookieStore = await cookies();
-  const sessionClient = createServerClient(config.url, config.key, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          cookieStore.set(name, value, options);
-        });
-      },
-    },
-  });
+  const sessionClient = await createSupabaseServerClient(config);
   const {
     data: { user },
     error: userError,
@@ -80,12 +70,7 @@ async function getPushContext(
   return {
     context: {
       userId: user.id,
-      adminClient: createClient<PushDatabase>(config.url, serviceRoleKey, {
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
-      }),
+      adminClient,
     },
   };
 }
