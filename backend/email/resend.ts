@@ -188,7 +188,9 @@ export async function sendAccountDeletionCompletedEmail(
     "<p>We are sad to see you leave.</p>" +
     "<p>If you have any feedback, just reply to this email. We would love to hear from you.</p>" +
     `<p>Questions? Just reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
+    
     "<p>The Supaside team</p>";
+  
 
   const resend = new Resend(apiKey);
   const logo = await readFile(LOGO_PATH);

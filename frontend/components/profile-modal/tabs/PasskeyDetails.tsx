@@ -5,6 +5,7 @@ import { FaApple, FaGoogle } from "react-icons/fa6";
 import { MdComputer, MdQrCode2, MdVpnKey } from "react-icons/md";
 import { formatDate } from "../../../lib/format-date";
 import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import { isDeletedUserAuthError } from "../../../lib/supabase/auth-errors";
 
 type Passkey = {
   id: string;
@@ -44,8 +45,8 @@ export default function PasskeyDetails() {
     let active = true;
 
     async function loadPasskeys() {
+      const supabase = createSupabaseBrowserClient();
       try {
-        const supabase = createSupabaseBrowserClient();
         if (!supabase) {
           throw new Error("Supabase is not configured");
         }
@@ -59,6 +60,31 @@ export default function PasskeyDetails() {
           setPasskeys(data ?? []);
         }
       } catch (error) {
+        if (isDeletedUserAuthError(error) && supabase) {
+          try {
+            const { error: signOutError } = await supabase.auth.signOut({
+              scope: "local",
+            });
+            if (signOutError) {
+              console.error(
+                "Unable to clear the deleted account session:",
+                signOutError,
+              );
+            }
+          } catch (signOutError) {
+            console.error(
+              "Unable to clear the deleted account session:",
+              signOutError,
+            );
+          }
+
+          if (active) {
+            setPasskeys([]);
+            setErrorMessage(null);
+          }
+          return;
+        }
+
         console.error("Unable to load passkeys:", error);
         if (active) {
           setErrorMessage("Unable to load saved passkeys.");

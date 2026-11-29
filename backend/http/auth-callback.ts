@@ -152,15 +152,6 @@ export async function GET(request: NextRequest) {
         data.user.email,
       );
 
-      const { error: signOutError } = await supabase.auth.signOut({
-        scope: "local",
-      });
-      if (signOutError) {
-        console.error(
-          "Account deleted, but clearing the local auth session failed:",
-          signOutError,
-        );
-      }
       return redirectToHomeWithDeletionNotice(request, completionEmailFailed);
     } catch (error) {
       return accountDeletionErrorRedirect(request, error);
