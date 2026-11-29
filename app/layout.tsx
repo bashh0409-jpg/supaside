@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import SmoothScroll from "@/frontend/components/SmoothScroll";
 import CartProvider from "@/frontend/components/CartProvider";
+import VisibilityTitle from "@/frontend/components/VisibilityTitle";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
@@ -18,6 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Supaside",
+
   description: "Discover best brands in south africa",
   icons: {
     icon: [
@@ -44,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         ></script>
       </head>
       <body className="min-h-full font-sans tracking-tight flex flex-col">
+        <VisibilityTitle />
         <SmoothScroll />
         <CartProvider>{children}</CartProvider>
       </body>

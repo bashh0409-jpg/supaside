@@ -37,6 +37,7 @@ function getLastExportAt(value: unknown) {
   return null;
 }
 
+
 export default function DataTab({ userId }: DataTabProps) {
   const { lines: cartLines, ready: cartReady } = useCart();
   const [exportPending, setExportPending] = useState(false);
@@ -249,7 +250,7 @@ export default function DataTab({ userId }: DataTabProps) {
                       className="cursor-pointer border border-dashed border-red-600 px-3 py-1 text-xs font-semibold transition-colors disabled:cursor-wait disabled:opacity-60"
                     >
                       {deletePending
-                        ? "Sending link…"
+                        ? "Sending…"
                         : deleteConfirmationEmail
                           ? "Link sent"
                           : deleteClicks
