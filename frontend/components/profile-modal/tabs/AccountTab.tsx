@@ -50,7 +50,9 @@ export default function AccountTab({ user }: AccountTabProps) {
     user.email?.split("@")[0] ??
     "Not provided";
   const fallbackPhone =
-    user.phone ?? getMetadataString(user, "phone") ?? "Not provided";
+    user.phone?.trim() ||
+    getMetadataString(user, "phone") ||
+    "Not provided";
   const [profile, setProfile] = useState({
     name: fallbackName,
     phone: fallbackPhone,
@@ -104,7 +106,7 @@ export default function AccountTab({ user }: AccountTabProps) {
             phone:
               typeof data?.phone === "string" && data.phone.trim()
                 ? data.phone.trim()
-                : fallbackPhone,
+                : "Not provided",
           });
           setProfileLoadError(null);
         }
