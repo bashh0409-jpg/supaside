@@ -9,6 +9,7 @@ import {
   AccountDeletionError,
   consumeAccountDeletionConfirmation,
   deleteAccountForUser,
+  type AccountDeletionConfirmation,
 } from "@/backend/account-deletion";
 
 function redirectToLogin(request: NextRequest, query: string) {
@@ -20,13 +21,90 @@ function redirectToLogin(request: NextRequest, query: string) {
   return response;
 }
 
+function redirectToHomeWithDeletionNotice(
+  request: NextRequest,
+  completionEmailFailed: boolean,
+) {
+  const url = new URL("/", request.url);
+  url.searchParams.set("account_deleted", "1");
+  if (completionEmailFailed) {
+    url.searchParams.set("deletion_email", "failed");
+  }
+
+  const response = NextResponse.redirect(url);
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
+}
+
+async function completeAccountDeletion(
+  confirmation: AccountDeletionConfirmation,
+  knownEmail?: string | null,
+) {
+  const email = await deleteAccountForUser(confirmation.userId, knownEmail);
+  if (!email) {
+    console.error(
+      "Account deleted, but no email address was available for the confirmation email.",
+    );
+    return true;
+  }
+
+  try {
+    await sendAccountDeletionCompletedEmail(
+      email,
+      confirmation.userId,
+      confirmation.confirmationId,
+    );
+    return false;
+  } catch (emailError) {
+    console.error(
+      "Account deleted, but the completion email could not be sent:",
+      emailError,
+    );
+    return true;
+  }
+}
+
+function accountDeletionErrorRedirect(request: NextRequest, error: unknown) {
+  console.error("Unable to complete account deletion from email link:", error);
+  if (
+    error instanceof AccountDeletionError &&
+    error.status === 409 &&
+    error.message.includes("six months")
+  ) {
+    return redirectToLogin(request, "error=account_deletion_order_retention");
+  }
+  return redirectToLogin(request, "error=account_deletion_failed");
+}
+
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const deletionToken = request.nextUrl.searchParams.get("delete_request");
-  if (!code) {
-    if (deletionToken) {
+
+  if (!code && deletionToken) {
+    if (!/^[A-Za-z0-9_-]{40,60}$/.test(deletionToken)) {
       return redirectToLogin(request, "error=account_deletion_link_invalid");
     }
+
+    try {
+      const confirmation =
+        await consumeAccountDeletionConfirmation(deletionToken);
+      if (!confirmation) {
+        return redirectToLogin(
+          request,
+          "error=account_deletion_link_invalid",
+        );
+      }
+
+      const completionEmailFailed =
+        await completeAccountDeletion(confirmation);
+      return redirectToHomeWithDeletionNotice(request, completionEmailFailed);
+    } catch (error) {
+      return accountDeletionErrorRedirect(request, error);
+    }
+  }
+
+  if (!code) {
     return NextResponse.redirect(
       new URL("/login?error=callback_failed", request.url),
     );
@@ -62,37 +140,17 @@ export async function GET(request: NextRequest) {
 
     try {
       const deletionConfirmation = await consumeAccountDeletionConfirmation(
-        data.user.id,
         deletionToken,
+        data.user.id,
       );
       if (!deletionConfirmation) {
         return redirectToLogin(request, "error=account_deletion_link_invalid");
       }
 
-      await deleteAccountForUser(data.user.id);
-      let completionEmailFailed = false;
-      if (!data.user.email) {
-        console.error(
-          "Account deleted, but no email address was available for the confirmation email.",
-        );
-        completionEmailFailed = true;
-      } else {
-        try {
-          await sendAccountDeletionCompletedEmail(
-            data.user.email,
-            data.user.id,
-            deletionConfirmation.confirmationId,
-            deletionConfirmation.requestedAt,
-            deletionConfirmation.requestIp,
-          );
-        } catch (emailError) {
-          console.error(
-            "Account deleted, but the completion email could not be sent:",
-            emailError,
-          );
-          completionEmailFailed = true;
-        }
-      }
+      const completionEmailFailed = await completeAccountDeletion(
+        deletionConfirmation,
+        data.user.email,
+      );
 
       const { error: signOutError } = await supabase.auth.signOut({
         scope: "local",
@@ -103,23 +161,9 @@ export async function GET(request: NextRequest) {
           signOutError,
         );
       }
-      return redirectToLogin(
-        request,
-        `account_deleted=1${completionEmailFailed ? "&deletion_email=failed" : ""}`,
-      );
+      return redirectToHomeWithDeletionNotice(request, completionEmailFailed);
     } catch (error) {
-      console.error("Unable to complete account deletion from email link:", error);
-      if (
-        error instanceof AccountDeletionError &&
-        error.status === 409 &&
-        error.message.includes("six months")
-      ) {
-        return redirectToLogin(
-          request,
-          "error=account_deletion_order_retention",
-        );
-      }
-      return redirectToLogin(request, "error=account_deletion_failed");
+      return accountDeletionErrorRedirect(request, error);
     }
   }
 

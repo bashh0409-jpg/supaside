@@ -64,9 +64,9 @@ export default function PrivacyPage() {
           revoke permission in your browser.
         </p>
         <p className={legalParagraphClass}>
-          When you request account deletion, we record the request time and
-          source IP address with the confirmation request. If the deletion is
-          completed, these details appear in the confirmation email.
+          When you request account deletion, we record the request time to
+          manage confirmation link expiry and rate limiting. The confirmation
+          email does not include your IP address or request time.
         </p>
       </section>
 

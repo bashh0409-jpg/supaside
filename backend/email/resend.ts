@@ -109,7 +109,7 @@ export async function sendAccountDeletionEmail(
     greeting,
     "",
     "We received a request to permanently delete your Supaside account.",
-    "Use the secure link below to confirm. This link expires in 15 minutes and can only be used once.",
+    "Click the secure link below to confirm account deletion. This link expires in 15 minutes and can only be used once.",
     "",
     `Confirm account deletion: ${actionLink}`,
     "",
@@ -124,7 +124,7 @@ export async function sendAccountDeletionEmail(
     `<p><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
     `<p>${escapeHtml(greeting)}</p>` +
     "<p>We received a request to permanently delete your Supaside account.</p>" +
-    "<p>Use the secure link below to confirm. This link expires in 15 minutes and can only be used once.</p>" +
+    "<p>Click the secure link below to confirm account deletion. This link expires in 15 minutes and can only be used once.</p>" +
     `<p><a href="${escapeHtml(actionLink)}">Confirm account deletion</a></p>` +
     "<p>If you did not request this, you can ignore this email. Your account will remain active.</p>" +
     `<p>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
@@ -163,49 +163,31 @@ export async function sendAccountDeletionCompletedEmail(
   to: string,
   userId: string,
   confirmationId: string,
-  requestedAt: string,
-  requestIp: string | null,
 ) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     throw new Error("RESEND_API_KEY is not configured");
   }
 
-  const requestDate = new Date(requestedAt);
-  if (Number.isNaN(requestDate.getTime())) {
-    throw new Error("Account deletion request time is invalid");
-  }
-
-  const requestTime = new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "UTC",
-  }).format(requestDate);
-  const sourceDetails = requestIp
-    ? `originating from IP address ${requestIp} `
-    : "";
-  const confirmationMessage =
-    `Your request for account deletion ${sourceDetails}at ${requestTime} UTC ` +
-    "has been confirmed, and all account data has been deleted.";
   const text = [
-    "Hello,",
+    "Hi there,",
     "",
-    confirmationMessage,
+    "Your account deletion has been completed. All account data has been deleted.",
     "",
     "We are sad to see you leave.",
     "",
-    "If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.",
+    "If you have any feedback, just reply to this email. We would love to hear from you.",
     "",
     "The Supaside team",
   ].join("\n");
 
   const html =
     `<p><img src="cid:${LOGO_CONTENT_ID}" alt="Supaside" width="40" height="40" /></p>` +
-    "<p>Hello,</p>" +
-    `<p>${escapeHtml(confirmationMessage)}</p>` +
+    "<p>Hi there,</p>" +
+    "<p>Your account deletion has been completed. All account data has been deleted.</p>" +
     "<p>We are sad to see you leave.</p>" +
-    "<p>If you have any feedback for us, so that we can improve our services in the future for you and others to use, we would love to hear it. Just reply to this email to send us a message.</p>" +
+    "<p>If you have any feedback, just reply to this email. We would love to hear from you.</p>" +
+    `<p>Questions? Just reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
     "<p>The Supaside team</p>";
 
   const resend = new Resend(apiKey);
