@@ -4,8 +4,8 @@ import SmoothScroll from "@/frontend/components/SmoothScroll";
 import CartProvider from "@/frontend/components/CartProvider";
 import VisibilityTitle from "@/frontend/components/VisibilityTitle";
 import "./globals.css";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import Script from "next/script";
 
 const geistSans = Geist({
@@ -40,8 +40,8 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <SpeedInsights />
       <Analytics />
+      <SpeedInsights />
       <body className="min-h-full font-sans tracking-tight flex flex-col">
         <VisibilityTitle />
         <SmoothScroll />
