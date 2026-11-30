@@ -91,7 +91,24 @@ export default function Navbar() {
             (user ? (
               <span aria-hidden="true" className="h-6 w-6 shrink-0" />
             ) : (
-              <Link href="/login" className="text-sm font-semibold capitalize">
+              <Link
+                href="/login"
+                onClick={(event) => {
+                  if (
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) {
+                    return;
+                  }
+
+                  event.preventDefault();
+                  window.location.assign(event.currentTarget.href);
+                }}
+                className="text-sm font-semibold capitalize"
+              >
                 Sign in
               </Link>
             ))}
