@@ -10,8 +10,15 @@ import {
   getSupabaseConfig,
 } from "../lib/supabase/browser";
 import { useCart } from "../lib/cart-context";
+import AnnouncementMarquee from "./AnnouncementMarquee";
 import ProfileModal from "./ProfileModal";
 import SearchModal from "./SearchModal";
+
+const announcementMessages = [
+  "Shop Black Friday deals and get it delivered for free.",
+  "New arrivals are here, shop while stock last.",
+  "Free shipping on selected orders.",
+] as const;
 
 function getAvatarUrl(user: User) {
   const image = [
@@ -37,6 +44,7 @@ export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [authReady, setAuthReady] = useState(
     () => !supabaseUrl || !supabaseKey,
   );
@@ -61,13 +69,43 @@ export default function Navbar() {
     return () => subscription.unsubscribe();
   }, [supabaseUrl, supabaseKey]);
 
+  useEffect(() => {
+    let previousScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY === 0) {
+        setAnnouncementVisible(true);
+      } else if (currentScrollY > previousScrollY) {
+        setAnnouncementVisible(false);
+      }
+
+      previousScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   const avatarUrl = user ? getAvatarUrl(user) : null;
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const closeProfile = useCallback(() => setProfileOpen(false), []);
 
   return (
     <>
-      <div className="fixed top-0 z-[900] left-0 capitalize flex px-2 gap-2 w-full justify-between items-center p-1 text-white mix-blend-difference">
+      <AnnouncementMarquee
+        messages={announcementMessages}
+        duration={50}
+        ariaHidden={!announcementVisible}
+        className={`fixed left-0 top-0 z-[901] h-6 bg-[#036914] text-sm text-white/80 transition-transform duration-300 ${
+          announcementVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      />
+      <div
+        style={{ top: announcementVisible ? "2rem" : 0 }}
+        className="fixed left-0 z-[900] flex w-full items-center justify-between gap-2 p-1 px-2 capitalize text-white mix-blend-difference transition-[top] duration-300"
+      >
         <div className="flex gap-8 items-center p-2">
           <div className="text-sm cursor-pointer font-semibold">Supaside</div>
           <p className="text-sm cursor-pointer font-semibold">
@@ -120,7 +158,8 @@ export default function Navbar() {
         aria-label="Open product search"
         aria-haspopup="dialog"
         aria-expanded={searchOpen}
-        className="fixed top-2 left-1/2 z-1000 flex min-w-70 -translate-x-1/2 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black"
+        style={{ top: announcementVisible ? "2.5rem" : "0.5rem" }}
+        className="fixed left-1/2 z-1000 flex min-w-70 -translate-x-1/2 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300"
       >
         <span className="items-center rounded-lg bg-black/10 p-1 font-medium text-black">
           <BiSearch />
@@ -129,11 +168,7 @@ export default function Navbar() {
       </button>
       <SearchModal open={searchOpen} onClose={closeSearch} />
       {user && (
-        <ProfileModal
-          open={profileOpen}
-          user={user}
-          onClose={closeProfile}
-        />
+        <ProfileModal open={profileOpen} user={user} onClose={closeProfile} />
       )}
       {authReady && user && (
         <button
@@ -142,7 +177,8 @@ export default function Navbar() {
           aria-label="Open profile"
           aria-haspopup="dialog"
           aria-expanded={profileOpen}
-          className="fixed top-3 right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-shadow hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          style={{ top: announcementVisible ? "2.75rem" : "0.75rem" }}
+          className="fixed right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-[top,box-shadow] duration-300 hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           {avatarUrl ? (
             <Image

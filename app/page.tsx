@@ -7,6 +7,8 @@ import { IoArrowUpOutline } from "react-icons/io5";
 import { sampleProducts } from "@/frontend/lib/products";
 import Link from "next/link";
 import AccountDeletedModal from "@/frontend/components/AccountDeletedModal";
+import AnnouncementMarquee from "../frontend/components/AnnouncementMarquee";
+
 
 type HomePageSearchParams = Promise<{
   account_deleted?: string | string[];
@@ -32,13 +34,19 @@ const page = ({
   searchParams,
 }: {
   searchParams: HomePageSearchParams;
-}) => {
+  }) => {
+   const announcementMessages = [
+     "Shop Black Friday deals and get it delivered for free.",
+     "New arrivals are here, shop while stock last.",
+     "Free shipping on selected orders.",
+   ] as const;
+  
   return (
     <div className="flex flex-col">
       <Navbar />
       <section className="relative flex h-screen w-full items-center justify-center overflow-hidden bg-black">
         <HeroVideo playbackId={process.env.NEXT_PUBLIC_MUX_PLAYBACK_ID} />
-        
+
         <div aria-hidden="true" className="absolute inset-0 bg-black/25" />
         <Link
           href="/shop"
@@ -47,6 +55,12 @@ const page = ({
           Shop now
         </Link>
       </section>
+      <AnnouncementMarquee
+        messages={announcementMessages}
+        duration={50}
+        ariaHidden={false}
+        className="h-6 hidden bg-[#036914]  text-sm text-white/80"
+      />
       <div className="h-screen w-full"></div>
       <div className="min-h-screen w-full grid p-4 gap-3 grid-cols-5">
         {sampleProducts.map((product) => (
@@ -58,6 +72,7 @@ const page = ({
         <IoArrowUpOutline />
       </button>
       <div className="h-screen w-full "></div>
+
       <Footer />
       <Suspense fallback={null}>
         <AccountDeletedNotice searchParams={searchParams} />
