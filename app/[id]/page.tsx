@@ -23,7 +23,7 @@ function ProductDetailsFallback() {
             <div className="h-5 w-1/3 animate-pulse bg-black/10" />
           </div>
           <div className="col-span-2 space-y-3">
-            <p className="text-sm font-semibold">Loading product details...</p>
+            <p className="text-sm mute font-semibold">Loading...</p>
             <div className="h-4 w-full animate-pulse bg-black/10" />
             <div className="h-4 w-5/6 animate-pulse bg-black/10" />
             <div className="h-4 w-2/3 animate-pulse bg-black/10" />

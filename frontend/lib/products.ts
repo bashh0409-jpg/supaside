@@ -35,19 +35,39 @@ export const sampleUkSizes = [
 
 export const sampleProducts: Product[] = [
   {
-    id: "Nike_Air_Force_1",
-    name: "Nike Air Force 1 '07",
+    id: "Air_Jordan_1_Low",
+    name: "Air Jordan 1 Low",
     brand: "Nike",
-    color: "White / Black",
+    color: "Obsidian/Grey Fog/Pink Foam/Obsidian",
+    style: "CW2288-151",
+    description:
+      "Inspired by the original that debuted in 1985, the Air Jordan 1 Low offers a clean, classic look that's familiar yet always fresh. With an iconic design that pairs perfectly with any 'fit, these kicks ensure you'll always be on point.",
+    imageUrl: "/air.avif",
+    images: [
+      { src: "/air.avif", alt: "Air Jordan 1 Low side view" },
+      { src: "/air-2.avif", alt: "Air Jordan 1 Low outsole" },
+      { src: "/air-3.avif", alt: "Air Jordan 1 Low top view" },
+      { src: "/air-4.avif", alt: "Air Jordan 1 Low stitch" },
+    ],
+    priceCents: 159900,
+    compareAtPriceCents: 199900,
+    isBestSelling: true,
+  },
+  {
+    id: "Air_Jordan_1_Low_SE",
+    name: "Air Jordan 1 Low SE",
+    brand: "Nike",
+    color: "Black/White/Light Orewood Brown/Team Red",
     style: "CW2288-111",
     description:
       "A basketball original with crisp leather, classic Nike Air cushioning and an easy-to-style low profile.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+    imageUrl: "/airj.avif",
+
     priceCents: 179900,
     compareAtPriceCents: 199900,
     isBestSelling: true,
   },
+
   {
     id: "NIKE_AIR_FORCE_1_07_LV8_CD",
     name: "Nike Airforce 1 '07 LV8 CD",
@@ -99,6 +119,21 @@ export const sampleProducts: Product[] = [
     ],
     priceCents: 169900,
     compareAtPriceCents: 189900,
+    isBestSelling: true,
+  },
+  {
+    id: "Nike_Air_Force_1",
+    name: "Nike Air Force 1 '07",
+    brand: "Nike",
+    color: "White / Black",
+    style: "CW2288-111",
+    description:
+      "A basketball original with crisp leather, classic Nike Air cushioning and an easy-to-style low profile.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=800&q=80",
+
+    priceCents: 179900,
+    compareAtPriceCents: 199900,
     isBestSelling: true,
   },
   {

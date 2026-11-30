@@ -39,7 +39,7 @@ export default function VisibilityTitle() {
         interval = setInterval(() => {
           messageIndex = (messageIndex + 1) % messages.length;
           document.title = messages[messageIndex];
-        }, 30_000);
+        }, 10_000);
       } else {
         if (interval) clearInterval(interval);
         interval = undefined;

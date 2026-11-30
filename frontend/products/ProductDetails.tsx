@@ -14,9 +14,10 @@ import { formatPrice, getDiscountPercentage } from "../lib/pricing";
 
 interface ProductDetailsProps {
   product: Product;
+  isModal?: boolean;
 }
 
-const ProductDetails = ({ product }: ProductDetailsProps) => {
+const ProductDetails = ({ product, isModal = false }: ProductDetailsProps) => {
   const { addItem, ready: cartReady } = useCart();
   const productImages = product.images ?? [
     { src: product.imageUrl, alt: product.name },
@@ -29,8 +30,8 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
     "details" | "shipping" | "returns"
   >("details");
   const footerNav =
-    "text-xs text-black/50 uppercase  cursor-pointer hover:text-black duration-400 font-bold";
-  const Label = "text-xs text-black/50 uppercase   duration-400 font-bold";
+    "text-xs mute uppercase  cursor-pointer hover:text-black duration-400 font-semibold";
+  const Label = "text-xs mute uppercase   duration-400 font-semibold";
   const infoContent = {
     details: product.description,
     shipping:
@@ -63,9 +64,9 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
   );
 
   return (
-    <div className="flex flex-col w-full">
-      <div className="flex w-full min-h-screen  items-center">
-        <div className="relative h-screen w-[50%]">
+    <div className="flex flex-col  w-full">
+      <div className="flex w-full  items-center">
+        <div className="relative h-[90vh] w-[50%]">
           <div
             id="product-image-gallery"
             ref={productGalleryRef}
@@ -80,12 +81,12 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                 ),
               )
             }
-            className="flex h-full w-full snap-x snap-mandatory flex-nowrap touch-pan-x overflow-x-auto overflow-y-hidden bg-black/5"
+            className="flex h-full w-full  snap-x snap-mandatory flex-nowrap touch-pan-x overflow-x-auto overflow-y-hidden bg-black/5"
           >
             {productImages.map((image, index) => (
               <div
                 key={`${image.src}-${index}`}
-                className="relative flex h-full w-full shrink-0 snap-start items-center justify-center"
+                className="relative flex  h-full w-full shrink-0 snap-start items-center justify-center"
               >
                 <Image
                   src={image.src}
@@ -123,8 +124,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                     onClick={() =>
                       productGalleryRef.current?.scrollTo({
                         left:
-                          index *
-                          (productGalleryRef.current?.clientWidth ?? 0),
+                          index * (productGalleryRef.current?.clientWidth ?? 0),
                         behavior: "smooth",
                       })
                     }
@@ -140,32 +140,30 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
               })}
             </div>
           </div>
-
         </div>
-        <div className=" w-[50%] grid grid-cols-2 min-h-screen p-4">
+        <div className=" w-[50%] h-full grid grid-cols-2  p-4 gap-4">
           <div className="flex flex-col ">
-            <p className=" text-3xl  tracking-tighter leading-none font-bold capitalize">
+            <p className=" text-xl  tracking-tighter leading-none font-bold capitalize">
               {product.name}
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
               {discountPercentage > 0 && compareAtPriceCents !== undefined && (
                 <>
-                  <p className="text-lg font-bold leading-none tracking-tighter line-through mute">
+                  <p className="text-md font-bold leading-none tracking-tighter line-through mute">
                     {formatPrice(compareAtPriceCents)}
                   </p>
-                  <p className="text-lg font-bold uppercase leading-none tracking-tighter">
+                  <p className="text-md font-bold uppercase leading-none tracking-tighter">
                     {discountPercentage}% off
                   </p>
                 </>
               )}
-              <p className="text-lg font-bold uppercase leading-none tracking-tighter">
+              <p className="text-md font-bold uppercase leading-none tracking-tighter">
                 {formatPrice(product.priceCents)}
               </p>
             </div>
           </div>
           <div></div>
-
-          <div className="">
+          <div className=" pt-10">
             <div
               className="flex gap-4 font-semibold uppercase text-xs"
               role="group"
@@ -209,7 +207,8 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                 <span>{product.style}</span>
               </div>
             </div>
-          </div>
+          </div>{" "}
+          <div></div>
           <div className="mt-4 flex flex-col gap-4 font-semibold text-md leading-tight">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col">
@@ -287,17 +286,17 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
           {sampleProducts
             .filter((relatedProduct) => relatedProduct.id !== product.id)
             .map((relatedProduct) => (
-            <div
-              key={relatedProduct.id}
-              className="w-[78%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-[24%] xl:w-[19%]"
-            >
-              <ProductCard product={relatedProduct} />
-            </div>
+              <div
+                key={relatedProduct.id}
+                className="w-[78%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-[24%] xl:w-[19%]"
+              >
+                <ProductCard product={relatedProduct} />
+              </div>
             ))}
         </div>
       </section>
-      <CloseButton/>
-      <Footer />
+      {!isModal && <CloseButton />}
+      {!isModal && <Footer />}
     </div>
   );
 };

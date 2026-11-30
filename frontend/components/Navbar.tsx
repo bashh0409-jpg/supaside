@@ -125,7 +125,7 @@ export default function Navbar() {
           aria-label="Open profile"
           aria-haspopup="dialog"
           aria-expanded={profileOpen}
-          className="fixed top-3 right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className="fixed top-3 right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-shadow hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           {avatarUrl ? (
             <Image

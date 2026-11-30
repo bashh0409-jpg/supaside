@@ -6,6 +6,7 @@ import VisibilityTitle from "@/frontend/components/VisibilityTitle";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/react";
+import Script from "next/script";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +31,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+  modal,
+}: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -38,17 +42,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <SpeedInsights />
       <Analytics />
-      <head>
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script
-          src="https://cdn.visitors.now/v.js"
-          data-token="1c160c9a-d0fa-4abd-a8e6-f82159dab637"
-        ></script>
-      </head>
       <body className="min-h-full font-sans tracking-tight flex flex-col">
         <VisibilityTitle />
         <SmoothScroll />
-        <CartProvider>{children}</CartProvider>
+        {process.env.NODE_ENV === "production" && (
+          <Script
+            src="https://cdn.visitors.now/v.js"
+            data-token="1c160c9a-d0fa-4abd-a8e6-f82159dab637"
+            strategy="afterInteractive"
+          />
+        )}
+        <CartProvider>
+          {children}
+          {modal}
+        </CartProvider>
       </body>
     </html>
   );
