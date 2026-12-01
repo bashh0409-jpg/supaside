@@ -6,8 +6,7 @@ import {
   createSupabaseServerClient,
 } from "@/backend/supabase/server";
 import type { PushDatabase } from "@/backend/push/database";
-
-const noStoreHeaders = { "Cache-Control": "no-store" };
+import { jsonNoStore, jsonNoStoreError } from "./response";
 const allowedPushHosts = [
   "fcm.googleapis.com",
   "updates.push.services.mozilla.com",
@@ -24,13 +23,6 @@ type PushContextResult =
   | { context: PushContext; response?: never }
   | { context?: never; response: NextResponse };
 
-function jsonError(message: string, status: number) {
-  return NextResponse.json(
-    { error: message },
-    { status, headers: noStoreHeaders },
-  );
-}
-
 function hasSameOrigin(request: NextRequest) {
   return request.headers.get("origin") === request.nextUrl.origin;
 }
@@ -40,7 +32,7 @@ async function getPushContext(
   requireSameOrigin: boolean,
 ): Promise<PushContextResult> {
   if (requireSameOrigin && !hasSameOrigin(request)) {
-    return { response: jsonError("Invalid request origin.", 403) };
+    return { response: jsonNoStoreError("Invalid request origin.", 403) };
   }
 
   const config = getSupabaseConfig();
@@ -48,7 +40,7 @@ async function getPushContext(
   if (!config || !adminClient) {
     console.error("Push notifications are not configured on the server.");
     return {
-      response: jsonError(
+      response: jsonNoStoreError(
         "Push notifications are unavailable. Please try again later.",
         503,
       ),
@@ -63,7 +55,7 @@ async function getPushContext(
 
   if (userError || !user) {
     return {
-      response: jsonError("Sign in to manage push notifications.", 401),
+      response: jsonNoStoreError("Sign in to manage push notifications.", 401),
     };
   }
 
@@ -138,7 +130,7 @@ export async function GET(request: NextRequest) {
 
   const endpoint = request.nextUrl.searchParams.get("endpoint");
   if (!endpoint || !isAllowedPushEndpoint(endpoint)) {
-    return jsonError("A valid push endpoint is required.", 400);
+    return jsonNoStoreError("A valid push endpoint is required.", 400);
   }
 
   const { data, error } = await result.context.adminClient
@@ -150,13 +142,10 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     console.error("Unable to check push subscription:", error);
-    return jsonError("Unable to check push subscription.", 500);
+    return jsonNoStoreError("Unable to check push subscription.", 500);
   }
 
-  return NextResponse.json(
-    { subscribed: Boolean(data) },
-    { headers: noStoreHeaders },
-  );
+  return jsonNoStore({ subscribed: Boolean(data) });
 }
 
 export async function POST(request: NextRequest) {
@@ -167,7 +156,7 @@ export async function POST(request: NextRequest) {
 
   const subscription = parseSubscription(await readJson(request));
   if (!subscription) {
-    return jsonError("Invalid push subscription.", 400);
+    return jsonNoStoreError("Invalid push subscription.", 400);
   }
 
   const { error } = await result.context.adminClient
@@ -183,13 +172,10 @@ export async function POST(request: NextRequest) {
 
   if (error) {
     console.error("Unable to save push subscription:", error);
-    return jsonError("Unable to save push subscription.", 500);
+    return jsonNoStoreError("Unable to save push subscription.", 500);
   }
 
-  return NextResponse.json(
-    { subscribed: true },
-    { headers: noStoreHeaders },
-  );
+  return jsonNoStore({ subscribed: true });
 }
 
 export async function DELETE(request: NextRequest) {
@@ -202,7 +188,7 @@ export async function DELETE(request: NextRequest) {
   const endpoint =
     isRecord(body) && typeof body.endpoint === "string" ? body.endpoint : null;
   if (!endpoint || !isAllowedPushEndpoint(endpoint)) {
-    return jsonError("A valid push endpoint is required.", 400);
+    return jsonNoStoreError("A valid push endpoint is required.", 400);
   }
 
   const { error } = await result.context.adminClient
@@ -213,12 +199,9 @@ export async function DELETE(request: NextRequest) {
 
   if (error) {
     console.error("Unable to remove push subscription:", error);
-    return jsonError("Unable to remove push subscription.", 500);
+    return jsonNoStoreError("Unable to remove push subscription.", 500);
   }
 
-  return NextResponse.json(
-    { subscribed: false },
-    { headers: noStoreHeaders },
-  );
+  return jsonNoStore({ subscribed: false });
 }
 

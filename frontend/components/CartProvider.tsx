@@ -13,17 +13,9 @@ import {
   type CartContextValue,
   type CartLine,
 } from "../lib/cart-context";
-import { sampleProducts, sampleUkSizes } from "../lib/products";
+import { getSampleProduct, sampleProducts, sampleUkSizes } from "../lib/products";
 
 const CART_STORAGE_KEY = "supaside-cart";
-
-function getProduct(productId: string) {
-  const product = sampleProducts.find((item) => item.id === productId);
-  if (!product) {
-    throw new Error(`Cart contains unknown product "${productId}"`);
-  }
-  return product;
-}
 
 function isCartLine(value: unknown): value is CartLine {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -96,7 +88,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   const addItem = useCallback(
     (productId: string, size: string) => {
-      getProduct(productId);
+      getSampleProduct(productId);
       const sizeOption = sampleUkSizes.find((option) => option.size === size);
       if (!sizeOption?.available) {
         throw new Error(`UK size "${size}" is not available`);
@@ -150,7 +142,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     const itemCount = lines.reduce((total, line) => total + line.quantity, 0);
     const totalCents = lines.reduce(
       (total, line) =>
-        total + getProduct(line.productId).priceCents * line.quantity,
+        total + getSampleProduct(line.productId).priceCents * line.quantity,
       0,
     );
 

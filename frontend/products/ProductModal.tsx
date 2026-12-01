@@ -1,12 +1,9 @@
 "use client";
 
 import { useCallback, useRef, type ReactNode } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import CloseButton from "../components/CloseButton";
+import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
-
-gsap.registerPlugin(useGSAP);
 
 type ProductModalProps = {
   children: ReactNode;
@@ -21,8 +18,17 @@ export default function ProductModal({
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const closingRef = useRef(false);
+
+  const timelineRef = useBottomSheetAnimation({
+    open: true,
+    scope: modalRef,
+    modalRef,
+    backdropRef,
+    panelRef,
+    closeButtonRef,
+    onReverseComplete: onClose,
+  });
 
   const closeModal = useCallback(() => {
     if (closingRef.current) {
@@ -36,55 +42,7 @@ export default function ProductModal({
     } else {
       onClose();
     }
-  }, [onClose]);
-
-  useGSAP(
-    () => {
-      const modal = modalRef.current;
-      const backdrop = backdropRef.current;
-      const panel = panelRef.current;
-      const closeButton = closeButtonRef.current;
-      if (!modal || !backdrop || !panel || !closeButton) {
-        return;
-      }
-
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      const duration = reduceMotion ? 0 : 0.7;
-      gsap.set(modal, { autoAlpha: 1 });
-      gsap.set(backdrop, { autoAlpha: 0 });
-      gsap.set(panel, { autoAlpha: 0, yPercent: 100 });
-      gsap.set(closeButton, { autoAlpha: 0 });
-
-      const timeline = gsap.timeline({
-        paused: true,
-        onReverseComplete: onClose,
-      });
-      timeline.to(
-        backdrop,
-        {
-          autoAlpha: 1,
-          duration: reduceMotion ? 0 : 0.35,
-          ease: "power1.out",
-        },
-        0,
-      );
-      timeline.to(
-        panel,
-        { autoAlpha: 1, duration, ease: "power4.out", yPercent: 0 },
-        0,
-      );
-      timeline.to(
-        closeButton,
-        { autoAlpha: 1, duration: reduceMotion ? 0 : 0.3 },
-        0.1,
-      );
-      timelineRef.current = timeline;
-      timeline.play();
-    },
-    { scope: modalRef },
-  );
+  }, [onClose, timelineRef]);
 
   useDialogBehavior(true, closeModal, closeButtonRef);
 
@@ -110,7 +68,12 @@ export default function ProductModal({
       >
         {children}
       </section>
-      <CloseButton onClose={closeModal} buttonRef={closeButtonRef} />
+      <CloseButton
+        onClose={closeModal}
+        buttonRef={closeButtonRef}
+        ariaLabel="Close product modal"
+        fixed
+      />
     </div>
   );
 }

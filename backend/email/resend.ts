@@ -17,16 +17,60 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 
-export async function sendWelcomeEmail(
-  to: string,
-  userId: string,
-  name?: string | null,
-) {
+type EmailMessage = {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  idempotencyKey: string;
+  errorLabel: string;
+};
+
+async function sendEmail({
+  to,
+  subject,
+  text,
+  html,
+  idempotencyKey,
+  errorLabel,
+}: EmailMessage) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     throw new Error("RESEND_API_KEY is not configured");
   }
 
+  const resend = new Resend(apiKey);
+  const logo = await readFile(LOGO_PATH);
+  const { error } = await resend.emails.send(
+    {
+      from: `Supaside <${FROM_EMAIL}>`,
+      to,
+      replyTo: SUPPORT_EMAIL,
+      subject,
+      text,
+      html,
+      attachments: [
+        {
+          content: logo,
+          filename: "supaside-logo.jpg",
+          contentType: "image/jpeg",
+          contentId: LOGO_CONTENT_ID,
+        },
+      ],
+    },
+    { idempotencyKey },
+  );
+
+  if (error) {
+    throw new Error(`Resend could not send the ${errorLabel}: ${error.message}`);
+  }
+}
+
+export async function sendWelcomeEmail(
+  to: string,
+  userId: string,
+  name?: string | null,
+) {
   const firstName = name?.trim().split(/\s+/)[0];
   const greeting = firstName ? `Hi ${firstName},` : "Hi there,";
 
@@ -64,33 +108,14 @@ export async function sendWelcomeEmail(
     `<p>Questions? Just reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
     "<p>The Supaside team</p>";
 
-  const resend = new Resend(apiKey);
-  const logo = await readFile(LOGO_PATH);
-  const { error } = await resend.emails.send(
-    {
-      from: `Supaside <${FROM_EMAIL}>`,
-      to,
-      replyTo: SUPPORT_EMAIL,
-      subject: "Welcome to Supaside",
-      text,
-      html,
-      attachments: [
-        {
-          content: logo,
-          filename: "supaside-logo.jpg",
-          contentType: "image/jpeg",
-          contentId: LOGO_CONTENT_ID,
-        },
-      ],
-    },
-    { idempotencyKey: `welcome-user/${userId}` },
-  );
-
-  if (error) {
-    throw new Error(
-      `Resend could not send the welcome email: ${error.message}`,
-    );
-  }
+  await sendEmail({
+    to,
+    subject: "Welcome to Supaside",
+    text,
+    html,
+    idempotencyKey: `welcome-user/${userId}`,
+    errorLabel: "welcome email",
+  });
 }
 
 export async function sendAccountDeletionEmail(
@@ -99,11 +124,6 @@ export async function sendAccountDeletionEmail(
   userId: string,
   confirmationId: string,
 ) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
   const greeting = "Hi there,";
   const text = [
     greeting,
@@ -130,33 +150,14 @@ export async function sendAccountDeletionEmail(
     `<p>Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>.</p>` +
     "<p>The Supaside team</p>";
 
-  const resend = new Resend(apiKey);
-  const logo = await readFile(LOGO_PATH);
-  const { error } = await resend.emails.send(
-    {
-      from: `Supaside <${FROM_EMAIL}>`,
-      to,
-      replyTo: SUPPORT_EMAIL,
-      subject: "Confirm your Supaside account deletion",
-      text,
-      html,
-      attachments: [
-        {
-          content: logo,
-          filename: "supaside-logo.jpg",
-          contentType: "image/jpeg",
-          contentId: LOGO_CONTENT_ID,
-        },
-      ],
-    },
-    { idempotencyKey: `account-deletion/${userId}/${confirmationId}` },
-  );
-
-  if (error) {
-    throw new Error(
-      `Resend could not send the account deletion email: ${error.message}`,
-    );
-  }
+  await sendEmail({
+    to,
+    subject: "Confirm your Supaside account deletion",
+    text,
+    html,
+    idempotencyKey: `account-deletion/${userId}/${confirmationId}`,
+    errorLabel: "account deletion email",
+  });
 }
 
 export async function sendAccountDeletionCompletedEmail(
@@ -164,11 +165,6 @@ export async function sendAccountDeletionCompletedEmail(
   userId: string,
   confirmationId: string,
 ) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error("RESEND_API_KEY is not configured");
-  }
-
   const text = [
     "Hi there,",
     "",
@@ -192,33 +188,12 @@ export async function sendAccountDeletionCompletedEmail(
     "<p>The Supaside team</p>";
   
 
-  const resend = new Resend(apiKey);
-  const logo = await readFile(LOGO_PATH);
-  const { error } = await resend.emails.send(
-    {
-      from: `Supaside <${FROM_EMAIL}>`,
-      to,
-      replyTo: SUPPORT_EMAIL,
-      subject: "Your Supaside account has been deleted",
-      text,
-      html,
-      attachments: [
-        {
-          content: logo,
-          filename: "supaside-logo.jpg",
-          contentType: "image/jpeg",
-          contentId: LOGO_CONTENT_ID,
-        },
-      ],
-    },
-    {
-      idempotencyKey: `account-deletion-completed/${userId}/${confirmationId}`,
-    },
-  );
-
-  if (error) {
-    throw new Error(
-      `Resend could not send the account deletion completion email: ${error.message}`,
-    );
-  }
+  await sendEmail({
+    to,
+    subject: "Your Supaside account has been deleted",
+    text,
+    html,
+    idempotencyKey: `account-deletion-completed/${userId}/${confirmationId}`,
+    errorLabel: "account deletion completion email",
+  });
 }

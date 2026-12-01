@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { MdOutlineClose } from "react-icons/md";
 import CartItem from "./CartItem";
 import { useCart } from "../lib/cart-context";
-import { sampleProducts, sampleUkSizes } from "../lib/products";
+import { getSampleProduct, sampleUkSizes } from "../lib/products";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
 
 gsap.registerPlugin(useGSAP);
@@ -178,14 +178,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
             </p>
           ) : (
             lines.map((line) => {
-              const product = sampleProducts.find(
-                (item) => item.id === line.productId,
-              );
-              if (!product) {
-                throw new Error(
-                  `Cart contains unknown product "${line.productId}"`,
-                );
-              }
+              const product = getSampleProduct(line.productId);
 
               return (
                 <CartItem

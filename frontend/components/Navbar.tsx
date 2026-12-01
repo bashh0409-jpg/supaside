@@ -10,15 +10,10 @@ import {
   getSupabaseConfig,
 } from "../lib/supabase/browser";
 import { useCart } from "../lib/cart-context";
+import { ANNOUNCEMENT_MESSAGES } from "../../shared/site";
 import AnnouncementMarquee from "./AnnouncementMarquee";
 import ProfileModal from "./ProfileModal";
 import SearchModal from "./SearchModal";
-
-const announcementMessages = [
-  "Shop Black Friday deals and get it delivered for free.",
-  "New arrivals are here, shop while stock last.",
-  "Free shipping on selected orders.",
-] as const;
 
 function getAvatarUrl(user: User) {
   const image = [
@@ -95,7 +90,7 @@ export default function Navbar() {
   return (
     <>
       <AnnouncementMarquee
-        messages={announcementMessages}
+        messages={ANNOUNCEMENT_MESSAGES}
         duration={50}
         ariaHidden={!announcementVisible}
         className={`fixed left-0 top-0 z-[901] h-6 bg-[#036914] text-sm text-white/80 transition-transform duration-300 ${

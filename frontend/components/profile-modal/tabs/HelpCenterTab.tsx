@@ -110,7 +110,7 @@ export default function HelpCenterTab() {
             </p>
           </a>
           <a
-            href="mailto:info@supaside.store?subject=Support%20request&body=Hi%20Supaside%20team%2C%0A%0AI%27m%20having%20an%20issue%20with%3A%0A"
+            href="mailto:support@supaside.store?subject=Support%20request&body=Hi%20Supaside%20team%2C%0A%0AI%27m%20having%20an%20issue%20with%3A%0A"
             className="rounded border hover:border-[#036914]/50 border-dashed border-[#036914] p-3"
           >
             <h2 className="text-sm font-semibold">Having an issue?</h2>

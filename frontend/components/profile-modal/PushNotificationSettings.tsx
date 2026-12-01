@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { readResponseError } from "../../lib/api";
 
 type PushStatus = "checking" | "unsupported" | "disabled" | "enabled";
 
@@ -15,13 +16,6 @@ function decodeVapidPublicKey(value: string) {
   }
 
   return output;
-}
-
-async function readResponseError(response: Response, fallback: string) {
-  const data = (await response.json().catch(() => null)) as
-    | { error?: unknown }
-    | null;
-  return typeof data?.error === "string" ? data.error : fallback;
 }
 
 export default function PushNotificationSettings() {

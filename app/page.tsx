@@ -6,6 +6,7 @@ import HeroVideo from "@/frontend/components/HeroVideo";
 import { IoArrowUpOutline } from "react-icons/io5";
 import AccountDeletedModal from "@/frontend/components/AccountDeletedModal";
 import AnnouncementMarquee from "../frontend/components/AnnouncementMarquee";
+import { ANNOUNCEMENT_MESSAGES } from "@/shared/site";
 
 
 type HomePageSearchParams = Promise<{
@@ -33,12 +34,6 @@ const page = ({
 }: {
   searchParams: HomePageSearchParams;
   }) => {
-   const announcementMessages = [
-     "Shop Black Friday deals and get it delivered for free.",
-     "New arrivals are here, shop while stock last.",
-     "Free shipping on selected orders.",
-   ] as const;
-  
   return (
     <div className="flex flex-col">
       <Navbar />
@@ -54,7 +49,7 @@ const page = ({
         </a>
       </section>
       <AnnouncementMarquee
-        messages={announcementMessages}
+        messages={ANNOUNCEMENT_MESSAGES}
         duration={50}
         ariaHidden={false}
         className="h-6 hidden bg-[#036914]  text-sm text-white/80"

@@ -177,3 +177,12 @@ export const sampleProducts: Product[] = [
     isBestSelling: false,
   },
 ];
+
+export function getSampleProduct(productId: string) {
+  const product = sampleProducts.find((item) => item.id === productId);
+  if (!product) {
+    throw new Error(`Cart contains unknown product "${productId}"`);
+  }
+
+  return product;
+}

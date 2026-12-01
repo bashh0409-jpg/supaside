@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { MdOutlineClose } from "react-icons/md";
 import { createSupabaseBrowserClient } from "../lib/supabase/browser";
+import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
+import CloseButton from "./CloseButton";
 import { PROFILE_TABS, type ProfileTab } from "./profile-modal/types";
 import NotificationSettings from "./profile-modal/NotificationSettings";
 import AccountTab from "./profile-modal/tabs/AccountTab";
@@ -15,8 +15,6 @@ import ShippingTab from "./profile-modal/tabs/ShippingTab";
 import OrdersTab from "./profile-modal/tabs/OrdersTab";
 import ReturnTab from "./profile-modal/tabs/ReturnTab";
 import HelpCenterTab from "./profile-modal/tabs/HelpCenterTab";
-
-gsap.registerPlugin(useGSAP);
 
 type ProfileModalProps = {
   open: boolean;
@@ -41,7 +39,6 @@ export default function ProfileModal({
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>("Account");
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
@@ -71,68 +68,21 @@ export default function ProfileModal({
     }
   }
 
-  useGSAP(
-    () => {
-      const modal = modalRef.current;
-      const backdrop = backdropRef.current;
-      const panel = panelRef.current;
-      const closeButton = closeButtonRef.current;
-      if (!modal || !backdrop || !panel || !closeButton) {
-        return;
-      }
-
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      const duration = reduceMotion ? 0 : 0.7;
-      gsap.set(modal, { autoAlpha: 0 });
-      gsap.set(backdrop, { autoAlpha: 0 });
-      gsap.set(panel, { autoAlpha: 0, yPercent: 100 });
-      gsap.set(closeButton, { autoAlpha: 0 });
-
-      const timeline = gsap.timeline({
-        paused: true,
-        onReverseComplete: () => {
-          gsap.set(modal, { autoAlpha: 0 });
-          setActiveTab("Account");
-          setSettingsOpen(false);
-          setDataOpen(false);
-          setSignOutError(null);
-        },
-      });
-      timeline.to(
-        backdrop,
-        {
-          autoAlpha: 1,
-          duration: reduceMotion ? 0 : 0.35,
-          ease: "power1.out",
-        },
-        0,
-      );
-      timeline.to(
-        panel,
-        { autoAlpha: 1, duration, ease: "power4.out", yPercent: 0 },
-        0,
-      );
-      timeline.to(
-        closeButton,
-        { autoAlpha: 1, duration: reduceMotion ? 0 : 0.3 },
-        0.1,
-      );
-      timelineRef.current = timeline;
+  useBottomSheetAnimation({
+    open,
+    scope: modalRef,
+    modalRef,
+    backdropRef,
+    panelRef,
+    closeButtonRef,
+    onReverseComplete: () => {
+      gsap.set(modalRef.current, { autoAlpha: 0 });
+      setActiveTab("Account");
+      setSettingsOpen(false);
+      setDataOpen(false);
+      setSignOutError(null);
     },
-    { scope: modalRef },
-  );
-
-  useEffect(() => {
-    const modal = modalRef.current;
-    if (open) {
-      gsap.set(modal, { autoAlpha: 1 });
-      timelineRef.current?.play();
-    } else {
-      timelineRef.current?.reverse();
-    }
-  }, [open]);
+  });
 
   useDialogBehavior(open, onClose, closeButtonRef);
 
@@ -155,15 +105,11 @@ export default function ProfileModal({
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/10 p-0 backdrop-blur-md"
       />
-      <button
-        ref={closeButtonRef}
-        type="button"
-        onClick={onClose}
-        aria-label="Close profile"
-        className="absolute bottom-8 right-8 z-[100] flex cursor-pointer items-center justify-center rounded-lg bg-black p-4 text-2xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        <MdOutlineClose aria-hidden="true" />
-      </button>
+      <CloseButton
+        onClose={onClose}
+        buttonRef={closeButtonRef}
+        ariaLabel="Close profile"
+      />
 
       <section
         role="dialog"

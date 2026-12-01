@@ -1,6 +1,6 @@
 "use client";
 
-import { createSupabaseBrowserClient } from "./supabase/browser";
+import { requireSupabaseBrowserClient } from "./supabase/browser";
 
 const PROFILE_CACHE_TTL_MS = 60_000;
 
@@ -26,6 +26,9 @@ export type ShippingAddressRecord = {
   postal_code: string;
   is_default: boolean | null;
 };
+
+export const SHIPPING_ADDRESS_SELECT =
+  "id, recipient, line1, line2, suburb, city, province, postal_code, is_default";
 
 type CacheEntry<Value> = {
   value: Value;
@@ -81,10 +84,7 @@ function createUserCache<Value>(
 }
 
 async function loadProfile(userId: string): Promise<ProfileRecord> {
-  const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Supabase is not configured");
-  }
+  const supabase = requireSupabaseBrowserClient();
 
   const { data, error } = await supabase
     .from("profiles")
@@ -113,16 +113,11 @@ async function loadProfile(userId: string): Promise<ProfileRecord> {
 async function loadShippingAddresses(
   userId: string,
 ): Promise<ShippingAddressRecord[]> {
-  const supabase = createSupabaseBrowserClient();
-  if (!supabase) {
-    throw new Error("Supabase is not configured");
-  }
+  const supabase = requireSupabaseBrowserClient();
 
   const { data, error } = await supabase
     .from("addresses")
-    .select(
-      "id, recipient, line1, line2, suburb, city, province, postal_code, is_default",
-    )
+    .select(SHIPPING_ADDRESS_SELECT)
     .eq("user_id", userId)
     .order("is_default", { ascending: false, nullsFirst: false })
     .order("id", { ascending: true });

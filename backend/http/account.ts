@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { getSupabaseConfig } from "@/shared/supabase/config";
 import {
   createServiceRoleClient,
@@ -9,15 +9,16 @@ import {
   AccountDeletionError,
   createAccountDeletionConfirmation,
 } from "@/backend/account-deletion";
+import { jsonError, jsonNoStore, jsonNoStoreError } from "./response";
 
 export async function GET() {
   const config = getSupabaseConfig();
   const adminClient = createServiceRoleClient<AccountExportDatabase>();
   if (!config || !adminClient) {
     console.error("Account data export is not configured on the server.");
-    return NextResponse.json(
-      { error: "Data export is unavailable. Please try again later." },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+    return jsonNoStoreError(
+      "Data export is unavailable. Please try again later.",
+      503,
     );
   }
 
@@ -28,10 +29,7 @@ export async function GET() {
     error: userError,
   } = await sessionClient.auth.getUser();
   if (userError || !user) {
-    return NextResponse.json(
-      { error: "Sign in again before downloading your data." },
-      { status: 401, headers: { "Cache-Control": "no-store" } },
-    );
+    return jsonNoStoreError("Sign in again before downloading your data.", 401);
   }
 
   try {
@@ -43,40 +41,37 @@ export async function GET() {
     const queryError = exportResult.error ?? passkeyResult.error;
     if (queryError) {
       console.error("Unable to load account data for export:", queryError);
-      return NextResponse.json(
-        { error: "Unable to prepare your data export. Please try again." },
-        { status: 500, headers: { "Cache-Control": "no-store" } },
+      return jsonNoStoreError(
+        "Unable to prepare your data export. Please try again.",
+        500,
       );
     }
 
     if (!exportResult.data) {
       console.error("Account data export RPC returned no data.");
-      return NextResponse.json(
-        { error: "Unable to prepare your data export. Please try again." },
-        { status: 500, headers: { "Cache-Control": "no-store" } },
+      return jsonNoStoreError(
+        "Unable to prepare your data export. Please try again.",
+        500,
       );
     }
 
-    return NextResponse.json(
-      {
-        ...exportResult.data,
-        account: {
-          id: user.id,
-          email: user.email ?? null,
-          phone: user.phone ?? null,
-          createdAt: user.created_at,
-          lastSignInAt: user.last_sign_in_at ?? null,
-          metadata: user.user_metadata,
-        },
-        passkeys: passkeyResult.data ?? [],
+    return jsonNoStore({
+      ...exportResult.data,
+      account: {
+        id: user.id,
+        email: user.email ?? null,
+        phone: user.phone ?? null,
+        createdAt: user.created_at,
+        lastSignInAt: user.last_sign_in_at ?? null,
+        metadata: user.user_metadata,
       },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+      passkeys: passkeyResult.data ?? [],
+    });
   } catch (error) {
     console.error("Unable to prepare account data export:", error);
-    return NextResponse.json(
-      { error: "Unable to prepare your data export. Please try again." },
-      { status: 500, headers: { "Cache-Control": "no-store" } },
+    return jsonNoStoreError(
+      "Unable to prepare your data export. Please try again.",
+      500,
     );
   }
 }
@@ -84,15 +79,12 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (!origin || origin !== request.nextUrl.origin) {
-    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+    return jsonError("Invalid request origin.", 403);
   }
 
   const config = getSupabaseConfig();
   if (!config) {
-    return NextResponse.json(
-      { error: "Authentication is unavailable. Please try again later." },
-      { status: 503 },
-    );
+    return jsonError("Authentication is unavailable. Please try again later.", 503);
   }
 
   const sessionClient = await createSupabaseServerClient(config);
@@ -102,16 +94,13 @@ export async function POST(request: NextRequest) {
     error: userError,
   } = await sessionClient.auth.getUser();
   if (userError || !user) {
-    return NextResponse.json(
-      { error: "Sign in again before requesting account deletion." },
-      { status: 401 },
-    );
+    return jsonError("Sign in again before requesting account deletion.", 401);
   }
 
   if (!user.email) {
-    return NextResponse.json(
-      { error: "Your account does not have an email address for confirmation." },
-      { status: 400 },
+    return jsonError(
+      "Your account does not have an email address for confirmation.",
+      400,
     );
   }
 
@@ -121,24 +110,14 @@ export async function POST(request: NextRequest) {
       user.email,
       request.nextUrl.origin,
     );
-    return NextResponse.json(
-      { email: user.email },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    return jsonNoStore({ email: user.email });
   } catch (error) {
     console.error("Unable to start account deletion confirmation:", error);
-    return NextResponse.json(
-      {
-        error:
-          error instanceof AccountDeletionError
-            ? error.message
-            : "Unable to start account deletion. Please try again.",
-      },
-      {
-        status:
-          error instanceof AccountDeletionError ? error.status : 500,
-        headers: { "Cache-Control": "no-store" },
-      },
+    return jsonNoStoreError(
+      error instanceof AccountDeletionError
+        ? error.message
+        : "Unable to start account deletion. Please try again.",
+      error instanceof AccountDeletionError ? error.status : 500,
     );
   }
 }

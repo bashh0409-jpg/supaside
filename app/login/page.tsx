@@ -1,9 +1,9 @@
 import LoginPage from "@/frontend/login/LoginPage";
+import { AUTH_PAGE_DESCRIPTION, AUTH_PAGE_TITLE } from "@/shared/site";
 
 export const metadata = {
-  title: "Sign in or create an account | Supaside",
-  description:
-    "Sign in to your Supaside account with email or a social account.",
+  title: AUTH_PAGE_TITLE,
+  description: AUTH_PAGE_DESCRIPTION,
 };
 
 export default LoginPage;

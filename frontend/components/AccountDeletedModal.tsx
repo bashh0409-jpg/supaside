@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import gsap from "gsap";
-import { MdOutlineClose } from "react-icons/md";
 import { createSupabaseBrowserClient } from "../lib/supabase/browser";
 import { isDeletedUserAuthError } from "../lib/supabase/auth-errors";
-
-gsap.registerPlugin(useGSAP);
+import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
+import CloseButton from "./CloseButton";
 
 type AccountDeletedModalProps = {
   emailFailed: boolean;
@@ -57,8 +54,17 @@ export default function AccountDeletedModal({
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const closingRef = useRef(false);
+
+  const timelineRef = useBottomSheetAnimation({
+    open: true,
+    scope: modalRef,
+    modalRef,
+    backdropRef,
+    panelRef,
+    closeButtonRef,
+    onReverseComplete: () => router.replace("/", { scroll: false }),
+  });
 
   function closeModal() {
     if (closingRef.current) {
@@ -72,54 +78,6 @@ export default function AccountDeletedModal({
       router.replace("/", { scroll: false });
     }
   }
-
-  useGSAP(
-    () => {
-      const modal = modalRef.current;
-      const backdrop = backdropRef.current;
-      const panel = panelRef.current;
-      const closeButton = closeButtonRef.current;
-      if (!modal || !backdrop || !panel || !closeButton) {
-        return;
-      }
-
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      const duration = reduceMotion ? 0 : 0.7;
-      gsap.set(modal, { autoAlpha: 1 });
-      gsap.set(backdrop, { autoAlpha: 0 });
-      gsap.set(panel, { autoAlpha: 0, yPercent: 100 });
-      gsap.set(closeButton, { autoAlpha: 0 });
-
-      const timeline = gsap.timeline({
-        paused: true,
-        onReverseComplete: () => router.replace("/", { scroll: false }),
-      });
-      timeline.to(
-        backdrop,
-        {
-          autoAlpha: 1,
-          duration: reduceMotion ? 0 : 0.35,
-          ease: "power1.out",
-        },
-        0,
-      );
-      timeline.to(
-        panel,
-        { autoAlpha: 1, duration, ease: "power4.out", yPercent: 0 },
-        0,
-      );
-      timeline.to(
-        closeButton,
-        { autoAlpha: 1, duration: reduceMotion ? 0 : 0.3 },
-        0.1,
-      );
-      timelineRef.current = timeline;
-      timeline.play();
-    },
-    { scope: modalRef },
-  );
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -144,15 +102,11 @@ export default function AccountDeletedModal({
         onClick={closeModal}
         className="absolute inset-0 bg-black/10 backdrop-blur-md"
       />
-      <button
-        ref={closeButtonRef}
-        type="button"
-        aria-label="Close account deletion notice"
-        onClick={closeModal}
-        className="absolute bottom-8 right-8 z-[100] flex items-center justify-center rounded-lg bg-black p-4 text-2xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        <MdOutlineClose aria-hidden="true" />
-      </button>
+      <CloseButton
+        onClose={closeModal}
+        buttonRef={closeButtonRef}
+        ariaLabel="Close account deletion notice"
+      />
       <section
         ref={panelRef}
         role="dialog"

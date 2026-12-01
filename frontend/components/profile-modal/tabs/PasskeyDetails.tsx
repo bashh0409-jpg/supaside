@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { FaApple, FaGoogle } from "react-icons/fa6";
 import { MdComputer, MdQrCode2, MdVpnKey } from "react-icons/md";
 import { formatDate } from "../../../lib/format-date";
-import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import {
+  createSupabaseBrowserClient,
+  requireSupabaseBrowserClient,
+} from "../../../lib/supabase/browser";
 import { isDeletedUserAuthError } from "../../../lib/supabase/auth-errors";
 
 type Passkey = {
@@ -108,10 +111,7 @@ export default function PasskeyDetails() {
     setRegistering(true);
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const { data, error } = await supabase.auth.registerPasskey();
       if (error) {
@@ -144,10 +144,7 @@ export default function PasskeyDetails() {
     setDeletingId(passkeyId);
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const { error } = await supabase.auth.passkey.delete({ passkeyId });
       if (error) {

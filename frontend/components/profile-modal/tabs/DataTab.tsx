@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useCart } from "../../../lib/cart-context";
+import { getResponseError } from "../../../lib/api";
 import { formatDate, formatTime } from "../../../lib/format-date";
 import {
   getCachedProfile,
@@ -12,18 +13,6 @@ import ProfileTabLayout from "../ProfileTabLayout";
 type DataTabProps = {
   userId: string;
 };
-
-function getResponseError(value: unknown) {
-  if (
-    typeof value === "object" &&
-    value !== null &&
-    "error" in value &&
-    typeof value.error === "string"
-  ) {
-    return value.error;
-  }
-  return null;
-}
 
 function getLastExportAt(value: unknown) {
   if (
@@ -36,7 +25,6 @@ function getLastExportAt(value: unknown) {
   }
   return null;
 }
-
 
 export default function DataTab({ userId }: DataTabProps) {
   const { lines: cartLines, ready: cartReady } = useCart();

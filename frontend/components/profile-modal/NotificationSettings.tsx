@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
+import { requireSupabaseBrowserClient } from "../../lib/supabase/browser";
 import {
   getCachedProfile,
   invalidateCachedProfile,
+  type ProfileRecord,
 } from "../../lib/profile-cache";
 import ProfileTabLayout from "./ProfileTabLayout";
 import PushNotificationSettings from "./PushNotificationSettings";
@@ -21,13 +22,80 @@ type NotificationSettingsProps = {
   userId: string;
 };
 
-const defaultPreferences: NotificationPreferences = {
-  promotions: false,
-  securityAlerts: true,
-  returnsRefunds: false,
-  backInStock: false,
-  newProductAnnouncements: false,
+type PreferenceRow = {
+  key: keyof NotificationPreferences;
+  profileField:
+    | "email_promotions"
+    | "email_security_alerts"
+    | "email_returns_refunds"
+    | "email_back_in_stock"
+    | "email_new_product_announcements";
+  fallback: boolean;
+  label: string;
+  category: string;
+  ariaLabel: string;
 };
+
+const preferenceRows: PreferenceRow[] = [
+  {
+    key: "promotions",
+    profileField: "email_promotions",
+    fallback: false,
+    label: "Promotions and store news",
+    category: "Marketing",
+    ariaLabel: "Receive promotions and store news by email",
+  },
+  {
+    key: "securityAlerts",
+    profileField: "email_security_alerts",
+    fallback: true,
+    label: "Account and security alerts",
+    category: "Security",
+    ariaLabel: "Receive account and security alerts by email",
+  },
+  {
+    key: "returnsRefunds",
+    profileField: "email_returns_refunds",
+    fallback: false,
+    label: "Returns and refunds",
+    category: "Transactional",
+    ariaLabel: "Receive returns and refund updates by email",
+  },
+  {
+    key: "backInStock",
+    profileField: "email_back_in_stock",
+    fallback: false,
+    label: "Back-in-stock alerts",
+    category: "Product",
+    ariaLabel: "Receive back-in-stock alerts by email",
+  },
+  {
+    key: "newProductAnnouncements",
+    profileField: "email_new_product_announcements",
+    fallback: false,
+    label: "New product announcements",
+    category: "Marketing",
+    ariaLabel: "Receive new product announcements by email",
+  },
+];
+
+function getPreferences(profile: ProfileRecord): NotificationPreferences {
+  return preferenceRows.reduce<NotificationPreferences>((preferences, row) => {
+    preferences[row.key] = profile[row.profileField] ?? row.fallback;
+    return preferences;
+  }, {} as NotificationPreferences);
+}
+
+const defaultPreferences = getPreferences({
+  full_name: null,
+  phone: null,
+  last_data_export_at: null,
+  email_promotions: null,
+  email_security_alerts: null,
+  email_returns_refunds: null,
+  email_back_in_stock: null,
+  email_new_product_announcements: null,
+});
 
 export default function NotificationSettings({
   userId,
@@ -47,14 +115,7 @@ export default function NotificationSettings({
       try {
         const data = await getCachedProfile(userId);
 
-        const loadedPreferences = {
-          promotions: data.email_promotions ?? false,
-          securityAlerts: data.email_security_alerts ?? true,
-          returnsRefunds: data.email_returns_refunds ?? false,
-          backInStock: data.email_back_in_stock ?? false,
-          newProductAnnouncements:
-            data.email_new_product_announcements ?? false,
-        };
+        const loadedPreferences = getPreferences(data);
         if (active) {
           setPreferences(loadedPreferences);
           setSavedPreferences(loadedPreferences);
@@ -93,19 +154,15 @@ export default function NotificationSettings({
     setSaving(true);
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const { error } = await supabase.from("profiles").upsert(
         {
           id: userId,
-          email_promotions: preferences.promotions,
-          email_security_alerts: preferences.securityAlerts,
-          email_returns_refunds: preferences.returnsRefunds,
-          email_back_in_stock: preferences.backInStock,
-          email_new_product_announcements: preferences.newProductAnnouncements,
+          ...preferenceRows.reduce<Record<string, boolean>>((values, row) => {
+            values[row.profileField] = preferences[row.key];
+            return values;
+          }, {}),
         },
         { onConflict: "id" },
       );
@@ -128,13 +185,9 @@ export default function NotificationSettings({
     }
   }
 
-  const hasChanges =
-    preferences.promotions !== savedPreferences.promotions ||
-    preferences.securityAlerts !== savedPreferences.securityAlerts ||
-    preferences.returnsRefunds !== savedPreferences.returnsRefunds ||
-    preferences.backInStock !== savedPreferences.backInStock ||
-    preferences.newProductAnnouncements !==
-      savedPreferences.newProductAnnouncements;
+  const hasChanges = preferenceRows.some(
+    ({ key }) => preferences[key] !== savedPreferences[key],
+  );
 
   return (
     <ProfileTabLayout>
@@ -193,126 +246,33 @@ export default function NotificationSettings({
                       />
                     </td>
                   </tr>
-                  <tr className="border-b border-gray-200 font-semibold">
-                    <th
-                      scope="row"
-                      className="py-3 pr-4 text-left font-semibold"
+                  {preferenceRows.map((row) => (
+                    <tr
+                      key={row.key}
+                      className="border-b border-gray-200 font-semibold"
                     >
-                      Promotions and store news
-                    </th>
-                    <td className="py-3 pr-4">Marketing</td>
-                    <td className="py-3 pr-4">Email</td>
-                    <td className="py-3 pr-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Receive promotions and store news by email"
-                        checked={preferences.promotions}
-                        onChange={(event) =>
-                          updatePreference("promotions", event.target.checked)
-                        }
-                        disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 text  accent-[#036914]"
-                      />
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-200 font-semibold">
-                    <th
-                      scope="row"
-                      className="py-3 pr-4 text-left font-semibold"
-                    >
-                      Account and security alerts
-                    </th>
-                    <td className="py-3 pr-4">Security</td>
-                    <td className="py-3 pr-4">Email</td>
-                    <td className="py-3 pr-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Receive account and security alerts by email"
-                        checked={preferences.securityAlerts}
-                        onChange={(event) =>
-                          updatePreference(
-                            "securityAlerts",
-                            event.target.checked,
-                          )
-                        }
-                        disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-[#036914]"
-                      />
-                    </td>
-                  </tr>
-
-                  <tr className="border-b border-gray-200 font-semibold">
-                    <th
-                      scope="row"
-                      className="py-3 pr-4 text-left font-semibold"
-                    >
-                      Returns and refunds
-                    </th>
-                    <td className="py-3 pr-4">Transactional</td>
-                    <td className="py-3 pr-4">Email</td>
-                    <td className="py-3 pr-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Receive returns and refund updates by email"
-                        checked={preferences.returnsRefunds}
-                        onChange={(event) =>
-                          updatePreference(
-                            "returnsRefunds",
-                            event.target.checked,
-                          )
-                        }
-                        disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-[#036914]"
-                      />
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-200 font-semibold">
-                    <th
-                      scope="row"
-                      className="py-3 pr-4 text-left font-semibold"
-                    >
-                      Back-in-stock alerts
-                    </th>
-                    <td className="py-3 pr-4">Product</td>
-                    <td className="py-3 pr-4">Email</td>
-                    <td className="py-3 pr-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Receive back-in-stock alerts by email"
-                        checked={preferences.backInStock}
-                        onChange={(event) =>
-                          updatePreference("backInStock", event.target.checked)
-                        }
-                        disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-[#036914]"
-                      />
-                    </td>
-                  </tr>
-                  <tr className="border-b border-gray-200 font-semibold">
-                    <th
-                      scope="row"
-                      className="py-3 pr-4 text-left font-semibold"
-                    >
-                      New product announcements
-                    </th>
-                    <td className="py-3 pr-4">Marketing</td>
-                    <td className="py-3 pr-4">Email</td>
-                    <td className="py-3 pr-4">
-                      <input
-                        type="checkbox"
-                        aria-label="Receive new product announcements by email"
-                        checked={preferences.newProductAnnouncements}
-                        onChange={(event) =>
-                          updatePreference(
-                            "newProductAnnouncements",
-                            event.target.checked,
-                          )
-                        }
-                        disabled={loading || loadFailed || saving}
-                        className="h-4 w-4 accent-[#036914]"
-                      />
-                    </td>
-                  </tr>
+                      <th
+                        scope="row"
+                        className="py-3 pr-4 text-left font-semibold"
+                      >
+                        {row.label}
+                      </th>
+                      <td className="py-3 pr-4">{row.category}</td>
+                      <td className="py-3 pr-4">Email</td>
+                      <td className="py-3 pr-4">
+                        <input
+                          type="checkbox"
+                          aria-label={row.ariaLabel}
+                          checked={preferences[row.key]}
+                          onChange={(event) =>
+                            updatePreference(row.key, event.target.checked)
+                          }
+                          disabled={loadFailed || saving}
+                          className="h-4 w-4 accent-[#036914]"
+                        />
+                      </td>
+                    </tr>
+                  ))}
                 </>
               )}
             </tbody>

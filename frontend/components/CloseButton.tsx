@@ -6,19 +6,25 @@ import { MdOutlineClose } from "react-icons/md";
 type CloseButtonProps = {
   onClose: () => void;
   buttonRef?: RefObject<HTMLButtonElement | null>;
+  ariaLabel?: string;
+  fixed?: boolean;
 };
 
 export default function CloseButton({
   onClose,
   buttonRef,
+  ariaLabel = "Close dialog",
+  fixed = false,
 }: CloseButtonProps) {
   return (
     <button
       ref={buttonRef}
       type="button"
-      aria-label="Close product modal"
+      aria-label={ariaLabel}
       onClick={onClose}
-      className="absolute fixed bottom-8 right-8 z-[100] flex cursor-pointer items-center justify-center rounded-lg bg-black p-4 text-2xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className={`absolute bottom-8 right-8 z-[100] flex cursor-pointer items-center justify-center rounded-lg bg-black p-4 text-2xl text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+        fixed ? "fixed" : ""
+      }`}
     >
       <MdOutlineClose aria-hidden="true" />
     </button>

@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import { requireSupabaseBrowserClient } from "../../../lib/supabase/browser";
 import {
   getCachedShippingAddresses,
   invalidateCachedShippingAddresses,
+  SHIPPING_ADDRESS_SELECT,
   type ShippingAddressRecord,
 } from "../../../lib/profile-cache";
 import { useDialogBehavior } from "../../../lib/useDialogBehavior";
@@ -84,7 +85,6 @@ export default function ShippingDetails({
   const [addresses, setAddresses] = useState<ShippingAddressRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -131,7 +131,6 @@ export default function ShippingDetails({
   function openAddModal() {
     setEditingId(null);
     setForm(emptyAddress);
-    setMessage(null);
     setErrorMessage(null);
     setModalOpen(true);
   }
@@ -147,7 +146,6 @@ export default function ShippingDetails({
       province: address.province,
       postal_code: address.postal_code,
     });
-    setMessage(null);
     setErrorMessage(null);
     setModalOpen(true);
   }
@@ -165,10 +163,7 @@ export default function ShippingDetails({
     setDeleting(true);
     setErrorMessage(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const {
         data: { user },
@@ -199,9 +194,7 @@ export default function ShippingDetails({
           .update({ is_default: true })
           .eq("id", nextDefault.id)
           .eq("user_id", user.id)
-          .select(
-            "id, recipient, line1, line2, suburb, city, province, postal_code, is_default",
-          )
+          .select(SHIPPING_ADDRESS_SELECT)
           .single();
 
         if (!defaultError && updatedDefault) {
@@ -217,7 +210,6 @@ export default function ShippingDetails({
         setAddresses(remaining);
       }
 
-      setMessage("Shipping address deleted.");
       closeModal();
     } catch (error) {
       console.error("Unable to delete shipping address:", error);
@@ -240,10 +232,7 @@ export default function ShippingDetails({
 
     setSaving(true);
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const {
         data: { user },
@@ -290,9 +279,7 @@ export default function ShippingDetails({
           .update(values)
           .eq("id", editingId)
           .eq("user_id", user.id)
-          .select(
-            "id, recipient, line1, line2, suburb, city, province, postal_code, is_default",
-          )
+          .select(SHIPPING_ADDRESS_SELECT)
           .single();
 
         if (error) {
@@ -303,7 +290,6 @@ export default function ShippingDetails({
         setAddresses((current) =>
           current.map((address) => (address.id === editingId ? data : address)),
         );
-        setMessage("Shipping details updated.");
       } else {
         const { data, error } = await supabase
           .from("addresses")
@@ -312,9 +298,7 @@ export default function ShippingDetails({
             ...values,
             is_default: addresses.length === 0,
           })
-          .select(
-            "id, recipient, line1, line2, suburb, city, province, postal_code, is_default",
-          )
+          .select(SHIPPING_ADDRESS_SELECT)
           .single();
 
         if (error) {
@@ -323,7 +307,6 @@ export default function ShippingDetails({
 
         invalidateCachedShippingAddresses(userId);
         setAddresses((current) => [...current, data]);
-        setMessage("Shipping details saved.");
       }
 
       closeModal();

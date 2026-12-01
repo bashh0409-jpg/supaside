@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { createSupabaseBrowserClient } from "../../../lib/supabase/browser";
+import { requireSupabaseBrowserClient } from "../../../lib/supabase/browser";
 import { formatDate } from "../../../lib/format-date";
 import {
   getCachedProfile,
@@ -155,10 +155,7 @@ export default function AccountTab({ user }: AccountTabProps) {
     setPhoneSaving(true);
     setPhoneError(null);
     try {
-      const supabase = createSupabaseBrowserClient();
-      if (!supabase) {
-        throw new Error("Supabase is not configured");
-      }
+      const supabase = requireSupabaseBrowserClient();
 
       const { error } = await supabase
         .from("profiles")
