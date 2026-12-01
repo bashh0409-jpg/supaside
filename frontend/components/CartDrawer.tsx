@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useGSAP } from "@gsap/react";
+import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
-import { MdOutlineClose } from "react-icons/md";
+import Image from "next/image";
 import CartItem from "./CartItem";
+import CloseButton from "./CloseButton";
 import { useCart } from "../lib/cart-context";
 import { getSampleProduct, sampleUkSizes } from "../lib/products";
+import { formatPrice } from "../lib/pricing";
+import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
-
-gsap.registerPlugin(useGSAP);
+import { TbCreditCardPay } from "react-icons/tb";
+import { FaApplePay } from "react-icons/fa6";
 
 type CartDrawerProps = {
   open: boolean;
   onClose: () => void;
 };
-
-const focusableSelector =
-  'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function CartDrawer({ open, onClose }: CartDrawerProps) {
   const {
@@ -28,193 +27,170 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
     totalCents,
     updateQuantity,
   } = useCart();
-  const drawerRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
-
-  useGSAP(
-    () => {
-      const drawer = drawerRef.current;
-      const backdrop = backdropRef.current;
-      const panel = panelRef.current;
-      if (!drawer || !backdrop || !panel) {
-        return;
-      }
-
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      const duration = reduceMotion ? 0 : 0.75;
-      gsap.set(panel, { x: 24 });
-
-      const timeline = gsap.timeline({
-        paused: true,
-        onReverseComplete: () => gsap.set(drawer, { autoAlpha: 0 }),
-      });
-
-      timeline.to(
-        backdrop,
-        {
-          autoAlpha: 1,
-          duration: reduceMotion ? 0 : 0.35,
-          ease: "power1.out",
-        },
-        0,
-      );
-      timeline.to(
-        panel,
-        {
-          clipPath: "inset(0px 0px 0px 0%)",
-          duration,
-          ease: "power4.out",
-          x: 0,
-        },
-        0,
-      );
-      timelineRef.current = timeline;
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef(false);
+  const timelineRef = useBottomSheetAnimation({
+    open,
+    scope: modalRef,
+    modalRef,
+    backdropRef,
+    panelRef,
+    closeButtonRef,
+    controlsRef: actionsRef,
+    onReverseComplete: () => {
+      gsap.set(modalRef.current, { autoAlpha: 0 });
+      onClose();
     },
-    { scope: drawerRef },
-  );
+  });
 
   useEffect(() => {
-    const drawer = drawerRef.current;
     if (open) {
-      gsap.set(drawer, { autoAlpha: 1 });
-      timelineRef.current?.play();
-    } else {
-      timelineRef.current?.reverse();
+      closingRef.current = false;
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) {
+  const closeCart = useCallback(() => {
+    if (closingRef.current) {
       return;
     }
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== "Tab" || !panelRef.current) {
-        return;
-      }
-
-      const focusable = Array.from(
-        panelRef.current.querySelectorAll<HTMLElement>(focusableSelector),
-      );
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (!first || !last) {
-        event.preventDefault();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    closingRef.current = true;
+    if (timelineRef.current) {
+      timelineRef.current.reverse();
+    } else {
+      onClose();
     }
+  }, [onClose, timelineRef]);
 
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  useDialogBehavior(open, onClose, closeButtonRef);
+  useDialogBehavior(open, closeCart, closeButtonRef);
 
   return (
     <div
-      ref={drawerRef}
-      className="invisible fixed inset-0 z-[1100]"
+      ref={modalRef}
+      className={`invisible fixed inset-0 z-[1200] flex items-end justify-center ${
+        open ? "pointer-events-auto" : "pointer-events-none"
+      }`}
       aria-hidden={!open}
     >
       <button
         ref={backdropRef}
         type="button"
-        tabIndex={-1}
         aria-label="Close cart"
-        onClick={onClose}
-        className="absolute inset-0 cursor-default bg-black/50 opacity-0"
+        onClick={closeCart}
+        className="absolute inset-0 cursor-default bg-black/10 p-0 backdrop-blur-md"
       />
-      <aside
+
+      <section
         ref={panelRef}
         id="cart-drawer"
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
         data-lenis-prevent
-        style={{ clipPath: "inset(0px 0px 0px 100%)" }}
-        className="absolute inset-y-0 right-0 flex w-full max-w-sm flex-col overflow-hidden bg-white px-6 pb-6 pt-5 text-zinc-950 shadow-2xl"
+        className="relative z-10 flex h-[95vh] max-h-[95vh] w-full flex-col overflow-hidden rounded-t-md bg-white px-4 pb-10 text-zinc-950 shadow-2xl sm:px-6"
       >
-        <header className="flex shrink-0 items-center justify-between">
-          <p
-            id="cart-drawer-title"
-            className="cursor-pointer text-sm font-medium"
-          >
-            Shopping Cart
-          </p>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close cart"
-            className="rounded-full cursor-pointer p-1 text-xl text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-          >
-            <MdOutlineClose aria-hidden="true" />
-          </button>
+        <header className="relative flex w-full shrink-0 items-center justify-between gap-4">
+          <h2 id="cart-drawer-title" className="sr-only">
+            Shopping cart
+          </h2>
+          <div className="flex min-w-0 items-center justify-start gap-4 overflow-x-auto capitalize">
+            <p className="shrink-0 text-sm font-semibold">Cart</p>
+          </div>
+          <span className="absolute left-1/2 -translate-x-1/2 text-sm font-semibold">
+            <Image
+              src="/logo.jpg"
+              alt="Supaside"
+              width={24}
+              height={24}
+              className="ml-2 h-6 w-6 object-contain"
+            />
+          </span>
+          <div className="flex shrink-0 items-center gap-4 p-2 text-right text-sm font-semibold sm:gap-8">
+            <p>
+              {itemCount} {itemCount === 1 ? "item" : "items"}
+            </p>
+            <p>{formatPrice(totalCents)}</p>
+          </div>
         </header>
 
         {storageError && (
-          <p role="alert" className="mt-4 rounded bg-red-50 p-3 text-xs text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded bg-red-50 p-3 text-xs text-red-700"
+          >
             {storageError}
           </p>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {lines.length === 0 ? (
-            <p className="mt-5 flex font-mono uppercase mute cursor-pointer items-center justify-center rounded-lg p-20 text-xs font-medium">
-              Your cart is empty
-            </p>
-          ) : (
-            lines.map((line) => {
-              const product = getSampleProduct(line.productId);
+        <div className="mt-20 grid  min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto sm:grid-cols-3">
+          <figure className="hidden sm:block">
+            <Image
+              src="/logo.jpg"
+              alt="Supaside"
+              width={200}
+              height={250}
+              className="aspect-[4/5] w-50 object-cover"
+            />
+          </figure>
+          <div className="col-span-1  flex min-h-0 min-w-0 flex-col sm:col-span-2">
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              {lines.length === 0 ? (
+                <p className="flex h-full items-center justify-center rounded-lg p-20 text-center text-xs font-medium uppercase">
+                  Your cart is empty
+                </p>
+              ) : (
+                lines.map((line) => {
+                  const product = getSampleProduct(line.productId);
 
-              return (
-                <CartItem
-                  key={`${line.productId}-${line.size}`}
-                  product={product}
-                  size={line.size}
-                  quantity={line.quantity}
-                  isAvailable={sampleUkSizes.some(
-                    (option) => option.size === line.size && option.available,
-                  )}
-                  onQuantityChange={(quantity) =>
-                    updateQuantity(line.productId, line.size, quantity)
-                  }
-                  onRemove={() => removeItem(line.productId, line.size)}
-                />
-              );
-            })
-          )}
-        </div>
-
-        <footer className="flex shrink-0 flex-col gap-2">
-          <div className="flex w-full justify-between text-xs font-semibold capitalize uppercas mute">
-            <p>Total: </p>
-            <p>{Math.round(totalCents / 100)} ZAR</p>
-            <p>Items:</p>
-            <p>{itemCount}</p>
+                  return (
+                    <CartItem
+                      key={`${line.productId}-${line.size}`}
+                      product={product}
+                      size={line.size}
+                      quantity={line.quantity}
+                      isAvailable={sampleUkSizes.some(
+                        (option) =>
+                          option.size === line.size && option.available,
+                      )}
+                      onQuantityChange={(quantity) =>
+                        updateQuantity(line.productId, line.size, quantity)
+                      }
+                      onRemove={() => removeItem(line.productId, line.size)}
+                    />
+                  );
+                })
+              )}
+            </div>
           </div>
-          <button
-            type="button"
-            className="flex w-full cursor-pointer justify-between bg-black p-2 px-3 text-xs font-semibold capitalize uppercas mute text-white"
-          >
-            <span>Checkout</span>
-            <span>{Math.round(totalCents / 100)} ZAR</span>
-          </button>
-        </footer>
-      </aside>
+        </div>
+      </section>
+      <div
+        ref={actionsRef}
+        className="absolute bottom-8 right-8 z-[1201] flex items-center justify-end gap-1 rounded-xl bg-black/40 p-1 backdrop-blur-md"
+      >
+        <button
+          type="button"
+          className="flex h-14 hidden aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black  text-sm font-semibold uppercase text-white"
+        >
+          <FaApplePay aria-hidden="true" size={34} />
+        </button>
+        <button
+          type="button"
+          className="flex h-14 aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black  text-sm font-semibold uppercase text-white"
+        >
+          <TbCreditCardPay aria-hidden="true" size={20} />
+        </button>
+        <CloseButton
+          onClose={closeCart}
+          buttonRef={closeButtonRef}
+          ariaLabel="Close cart"
+          inline
+        />
+      </div>
     </div>
   );
 }
