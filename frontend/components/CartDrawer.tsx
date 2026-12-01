@@ -13,6 +13,8 @@ import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
 import { TbCreditCardPay } from "react-icons/tb";
 import { FaApplePay } from "react-icons/fa6";
+import { HiOutlineShoppingBag } from "react-icons/hi";
+
 
 type CartDrawerProps = {
   open: boolean;
@@ -99,7 +101,8 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
             Shopping cart
           </h2>
           <div className="flex min-w-0 items-center justify-start gap-4 overflow-x-auto capitalize">
-            <p className="shrink-0 text-sm font-semibold">Cart</p>
+            <HiOutlineShoppingBag size={20} />{" "}
+
           </div>
           <span className="absolute left-1/2 -translate-x-1/2 text-sm font-semibold">
             <Image
@@ -140,9 +143,15 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
           <div className="col-span-1  flex min-h-0 min-w-0 flex-col sm:col-span-2">
             <div className="min-h-0 flex-1 overflow-y-auto">
               {lines.length === 0 ? (
-                <p className="flex h-full items-center justify-center rounded-lg p-20 text-center text-xs font-medium uppercase">
-                  Your cart is empty
-                </p>
+                <span className="flex flex-col gap-2 capitalize h-full items-center justify-center rounded p-20 text-center text-xs font-semibold border border-dashed border-zinc-300 text-zinc-400">
+                  Your cart is empty.
+                  <Link
+                    href="/products"
+                    className="cursor-pointer p-1 px-2 text-black bg-black/10 rounded-full hover:bg-black/20 transition-colors duration-200"
+                  >
+                    Shop Now
+                  </Link>
+                </span>
               ) : (
                 lines.map((line) => {
                   const product = getSampleProduct(line.productId);
@@ -179,14 +188,25 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         >
           <FaApplePay aria-hidden="true" size={34} />
         </button>
-        <Link
-          href="/checkout"
-          onClick={closeCart}
-          aria-label="Go to checkout"
-          className="flex h-14 aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black text-sm font-semibold uppercase text-white"
-        >
-          <TbCreditCardPay aria-hidden="true" size={20} />
-        </Link>
+        {lines.length === 0 ? (
+          <button
+            type="button"
+            disabled
+            aria-label="Go to checkout"
+            className="flex h-14 aspect-square cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-zinc-700 text-sm font-semibold uppercase text-white"
+          >
+            <TbCreditCardPay aria-hidden="true" size={20} />
+          </button>
+        ) : (
+          <Link
+            href="/checkout"
+            onClick={closeCart}
+            aria-label="Go to checkout"
+            className="flex h-14 aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black text-sm font-semibold uppercase text-white"
+          >
+            <TbCreditCardPay aria-hidden="true" size={20} />
+          </Link>
+        )}
         <CloseButton
           onClose={closeCart}
           buttonRef={closeButtonRef}
