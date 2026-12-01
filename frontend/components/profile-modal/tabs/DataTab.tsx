@@ -187,7 +187,7 @@ export default function DataTab({ userId }: DataTabProps) {
               <thead>
                 <tr className="mute text-xs uppercase">
                   <th scope="col" className="pb-8 pr-4 font-semibold">
-                    Data
+                    Request
                   </th>
                   <th scope="col" className="pb-8 pr-4 font-semibold">
                     Details
