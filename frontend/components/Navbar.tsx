@@ -132,7 +132,7 @@ export default function Navbar() {
               <span aria-hidden="true" className="h-6 w-6 shrink-0" />
             ) : (
               <Link
-                href="/login?auth_source=supaside"
+                href="/login?auth_flow=login"
                 className="text-sm font-semibold capitalize"
               >
                 Sign in

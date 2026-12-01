@@ -222,7 +222,7 @@ export default function LoginForm() {
         <span>or continue with</span>
       </div>
 
-      <div className=" flex justify-center gap-2">
+      <div className=" flex justify-center gap-4">
         <button
           type="button"
           onClick={() => handleOAuthSignIn("google")}
