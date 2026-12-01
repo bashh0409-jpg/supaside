@@ -382,23 +382,23 @@ export default function ShippingDetails({
                 Your saved shipping addresses
               </caption>
               <thead>
-                <tr className="mute border-b border-gray-200 text-xs uppercase">
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                <tr className="mute  text-xs uppercase">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     Recipient
                   </th>
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     Address
                   </th>
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     City
                   </th>
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     Province
                   </th>
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     Postal code
                   </th>
-                  <th scope="col" className="pb-3 pr-4 font-semibold">
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
                     Type
                   </th>
                 </tr>
