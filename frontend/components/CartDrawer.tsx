@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import gsap from "gsap";
 import Image from "next/image";
+import Link from "next/link";
 import CartItem from "./CartItem";
 import CloseButton from "./CloseButton";
 import { useCart } from "../lib/cart-context";
@@ -178,12 +179,14 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
         >
           <FaApplePay aria-hidden="true" size={34} />
         </button>
-        <button
-          type="button"
-          className="flex h-14 aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black  text-sm font-semibold uppercase text-white"
+        <Link
+          href="/checkout"
+          onClick={closeCart}
+          aria-label="Go to checkout"
+          className="flex h-14 aspect-square cursor-pointer items-center justify-center gap-2 rounded-lg bg-black text-sm font-semibold uppercase text-white"
         >
           <TbCreditCardPay aria-hidden="true" size={20} />
-        </button>
+        </Link>
         <CloseButton
           onClose={closeCart}
           buttonRef={closeButtonRef}
