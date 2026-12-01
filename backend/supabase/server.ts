@@ -32,12 +32,12 @@ export function createServiceRoleClient<Database>():
   | SupabaseClient<Database>
   | null {
   const config = getSupabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceRoleKey) {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!config || !secretKey) {
     return null;
   }
 
-  return createClient<Database>(config.url, serviceRoleKey, {
+  return createClient<Database>(config.url, secretKey, {
     auth: {
       autoRefreshToken: false,
       persistSession: false,

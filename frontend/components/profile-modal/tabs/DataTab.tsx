@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useCart } from "../../../lib/cart-context";
-import { formatDate } from "../../../lib/format-date";
+import { formatDate, formatTime } from "../../../lib/format-date";
 import {
   getCachedProfile,
   invalidateCachedProfile,
@@ -182,7 +182,7 @@ export default function DataTab({ userId }: DataTabProps) {
     <ProfileTabLayout>
         <section className="flex h-full flex-col">
           <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[850px] border-collapse text-left text-xs">
               <caption className="sr-only">Account data actions</caption>
               <thead>
                 <tr className="mute text-xs uppercase">
@@ -194,6 +194,9 @@ export default function DataTab({ userId }: DataTabProps) {
                   </th>
                   <th scope="col" className="pb-8 pr-4 font-semibold">
                     Date
+                  </th>
+                  <th scope="col" className="pb-8 pr-4 font-semibold">
+                    Time
                   </th>
                   <th scope="col" className="pb-8 pr-4 font-semibold">
                     Action
@@ -214,6 +217,11 @@ export default function DataTab({ userId }: DataTabProps) {
                       ? "—"
                       : formatDate(lastExportAt, { fallback: "—" })}
                   </td>
+                  <td className="py-2 uppercase  pr-4 min-w-[80px] font-semibold">
+                    {exportDateLoading
+                      ? "—"
+                      : formatTime(lastExportAt, { fallback: "—" })}
+                  </td>
                   <td className="py-2 pr-4">
                     <button
                       type="button"
@@ -232,6 +240,7 @@ export default function DataTab({ userId }: DataTabProps) {
                   <td className="py-1 pr-4 font-semibold">
                     Permanently deletes after email confirmation
                   </td>
+                  <td className="py-1 pr-4 font-semibold">—</td>
                   <td className="py-1 pr-4 font-semibold">—</td>
                   <td className="py-1 pr-4">
                     <button
@@ -263,12 +272,12 @@ export default function DataTab({ userId }: DataTabProps) {
             </table>
           </div>
           {exportError && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+            <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
               {exportError}
             </p>
           )}
           {deleteError && (
-            <p role="alert" className="mt-2 text-xs font-medium text-red-600">
+            <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
               {deleteError}
             </p>
           )}

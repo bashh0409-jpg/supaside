@@ -16,7 +16,7 @@ supabase/  Database schema and migrations
 `app/api/account/route.ts` and `app/auth/callback/route.ts` are deliberately
 thin adapters. The account-deletion and auth-callback implementations live in
 `backend/http/`, so server behavior is not mixed into UI code. Keep secrets
-such as `RESEND_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in the backend only.
+such as `RESEND_API_KEY` and `SUPABASE_SECRET_KEY` in the backend only.
 
 For day-to-day work:
 
@@ -52,6 +52,7 @@ URL and public key to `.env.local`:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-public-key
 RESEND_API_KEY=re_your_server_side_key
+SUPABASE_SECRET_KEY=sb_secret_your_server_side_key
 ```
 
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` is also accepted as a key name. Never use a
@@ -68,8 +69,8 @@ The Shipping tab stores the user's default address in `public.addresses`.
 Apply the profile, notification, address-access, and account-deletion
 migrations to your Supabase project with `supabase db push` after linking the
 project. Account deletion
-also requires `SUPABASE_SERVICE_ROLE_KEY` in the server environment. Keep it
-secret and never prefix it with `NEXT_PUBLIC_`. Account deletion uses a
+also requires `SUPABASE_SECRET_KEY` in the server environment. Keep it secret
+and never prefix it with `NEXT_PUBLIC_`. Account deletion uses a
 three-tap confirmation followed by a one-time email link; apply the account
 deletion email confirmation migration before enabling this flow.
 
