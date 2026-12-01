@@ -10,7 +10,7 @@ import {
   getSupabaseConfig,
 } from "../lib/supabase/browser";
 import { useCart } from "../lib/cart-context";
-import { ANNOUNCEMENT_MESSAGES } from "../../shared/site";
+import { ANNOUNCEMENT_MESSAGES, SHOW_ANNOUNCEMENT } from "../../shared/site";
 import AnnouncementMarquee from "./AnnouncementMarquee";
 import ProfileModal from "./ProfileModal";
 import SearchModal from "./SearchModal";
@@ -65,6 +65,10 @@ export default function Navbar() {
   }, [supabaseUrl, supabaseKey]);
 
   useEffect(() => {
+    if (!SHOW_ANNOUNCEMENT) {
+      return;
+    }
+
     let previousScrollY = window.scrollY;
 
     const handleScroll = () => {
@@ -84,21 +88,24 @@ export default function Navbar() {
   }, []);
 
   const avatarUrl = user ? getAvatarUrl(user) : null;
+  const announcementShown = SHOW_ANNOUNCEMENT && announcementVisible;
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const closeProfile = useCallback(() => setProfileOpen(false), []);
 
   return (
     <>
-      <AnnouncementMarquee
-        messages={ANNOUNCEMENT_MESSAGES}
-        duration={50}
-        ariaHidden={!announcementVisible}
-        className={`fixed left-0 top-0 z-[901] h-6 bg-[#036914] text-sm text-white/80 transition-transform duration-300 ${
-          announcementVisible ? "translate-y-0" : "-translate-y-full"
-        }`}
-      />
+      {SHOW_ANNOUNCEMENT && (
+        <AnnouncementMarquee
+          messages={ANNOUNCEMENT_MESSAGES}
+          duration={50}
+          ariaHidden={!announcementVisible}
+          className={`fixed left-0 top-0 z-[901] h-6 bg-[#036914] text-sm text-white/80 transition-transform duration-300 ${
+            announcementVisible ? "translate-y-0" : "-translate-y-full"
+          }`}
+        />
+      )}
       <div
-        style={{ top: announcementVisible ? "2rem" : 0 }}
+        style={{ top: announcementShown ? "2rem" : 0 }}
         className="fixed left-0 z-[900] flex w-full items-center justify-between gap-2 p-1 px-2 capitalize text-white mix-blend-difference transition-[top] duration-300"
       >
         <div className="flex gap-8 items-center p-2">
@@ -125,21 +132,7 @@ export default function Navbar() {
               <span aria-hidden="true" className="h-6 w-6 shrink-0" />
             ) : (
               <Link
-                href="/login"
-                onClick={(event) => {
-                  if (
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  ) {
-                    return;
-                  }
-
-                  event.preventDefault();
-                  window.location.assign(event.currentTarget.href);
-                }}
+                href="/login?auth_source=supaside"
                 className="text-sm font-semibold capitalize"
               >
                 Sign in
@@ -153,7 +146,7 @@ export default function Navbar() {
         aria-label="Open product search"
         aria-haspopup="dialog"
         aria-expanded={searchOpen}
-        style={{ top: announcementVisible ? "2.5rem" : "0.5rem" }}
+        style={{ top: announcementShown ? "2.5rem" : "0.5rem" }}
         className="fixed left-1/2 z-1000 flex min-w-70 -translate-x-1/2 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300"
       >
         <span className="items-center rounded-lg bg-black/10 p-1 font-medium text-black">
@@ -172,7 +165,7 @@ export default function Navbar() {
           aria-label="Open profile"
           aria-haspopup="dialog"
           aria-expanded={profileOpen}
-          style={{ top: announcementVisible ? "2.75rem" : "0.75rem" }}
+          style={{ top: announcementShown ? "2.75rem" : "0.75rem" }}
           className="fixed right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-[top,box-shadow] duration-300 hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
         >
           {avatarUrl ? (

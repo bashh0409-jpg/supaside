@@ -227,9 +227,9 @@ export default function LoginForm() {
           type="button"
           onClick={() => handleOAuthSignIn("google")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1 pr-4 uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1 px-1 uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-0.5  text-black font-medium items-center">
+          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
             <FcGoogle
               aria-hidden="true"
               fill="black"
@@ -237,34 +237,34 @@ export default function LoginForm() {
               size={19}
             />
           </span>
-          {pendingMethod === "google" ? "Connecting..." : "Google"}
+
         </button>
         <button
           type="button"
           onClick={() => handleOAuthSignIn("apple")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1  uppercase pr-4 items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1 px-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-0.5  text-black font-medium items-center">
+          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
             <FaApple aria-hidden="true" className="text-black" size={19} />
           </span>
 
-          {pendingMethod === "apple" ? "Connecting..." : "Apple"}
+
         </button>
         <button
           type="button"
           onClick={() => handleOAuthSignIn("x")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1 pr-4 uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1 px-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-0.5  text-black font-medium items-center">
+          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
             <FaXTwitter
               aria-hidden="true"
               className="text-black"
               size={18}
             />
           </span>
-          {pendingMethod === "x" ? "Connecting..." : "X (Twitter)"}
+     
         </button>
       </div>
       <p className="px-1 text-xs text-center font-semibold leading-snug mute">

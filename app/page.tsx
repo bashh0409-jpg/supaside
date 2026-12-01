@@ -5,8 +5,6 @@ import Footer from "@/frontend/components/Footer";
 import HeroVideo from "@/frontend/components/HeroVideo";
 import { IoArrowUpOutline } from "react-icons/io5";
 import AccountDeletedModal from "@/frontend/components/AccountDeletedModal";
-import AnnouncementMarquee from "../frontend/components/AnnouncementMarquee";
-import { ANNOUNCEMENT_MESSAGES } from "@/shared/site";
 
 
 type HomePageSearchParams = Promise<{
@@ -48,12 +46,6 @@ const page = ({
           Shop now
         </a>
       </section>
-      <AnnouncementMarquee
-        messages={ANNOUNCEMENT_MESSAGES}
-        duration={50}
-        ariaHidden={false}
-        className="h-6 hidden bg-[#036914]  text-sm text-white/80"
-      />
       <div className="h-screen w-full"></div>
       <ProductCatalog />
 

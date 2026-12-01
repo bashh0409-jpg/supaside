@@ -21,7 +21,7 @@ export default function AuthPage() {
           <h1 className="font-semibold hidden uppercase text-lg text-white">
             Sign in or create an account.
           </h1>
-          <p className="my-2 text-sm font-mono tracking-tighter font-medium mute">
+          <p className="my-2 text-sm font-mono tracking-tighter font-medium mut">
             We&apos;ll email you a secure link.
           </p>{" "}
         </header>
@@ -31,7 +31,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <footer className="absolute inset-x-0 bottom-5 z-10 px-4 text-center text-sm font-medium leading-5 text-white">
+      <footer className="absolute inset-x-0 bottom-5 z-10 px-4 text-center text-xs capitalize font-mono font-medium leading-5 text-white">
 
         <p className="mt-1">© 2026 Supaside. All rights reserved.</p>
       </footer>
