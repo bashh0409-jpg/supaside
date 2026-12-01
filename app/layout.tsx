@@ -31,10 +31,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-  modal,
-}: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -54,7 +51,6 @@ export default function RootLayout({
         )}
         <CartProvider>
           {children}
-          {modal}
         </CartProvider>
       </body>
     </html>

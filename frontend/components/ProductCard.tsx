@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import { RiBookmarkFill, RiBookmarkLine } from "react-icons/ri";
 import type { Product } from "../lib/products";
@@ -9,11 +8,11 @@ import { formatPrice, getDiscountPercentage } from "../lib/pricing";
 
 interface ProductCardProps {
   product: Product;
+  onOpen: () => void;
 }
 
-const ProductCard = ({ product }: ProductCardProps) => {
+const ProductCard = ({ product, onOpen }: ProductCardProps) => {
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const productHref = `/${product.id}`;
   const discountPercentage = getDiscountPercentage(
     product.priceCents,
     product.compareAtPriceCents,
@@ -26,7 +25,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
       className="flex w-full cursor-pointer flex-col"
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-black/10">
-        <Link href={productHref} className="absolute inset-0">
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`View ${product.name}`}
+          className="absolute inset-0 cursor-pointer"
+        >
           <Image
             src={product.imageUrl}
             alt={product.name}
@@ -35,7 +39,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             unoptimized
             className="object-cover"
           />
-        </Link>
+        </button>
         <button
           type="button"
           className="absolute top-2 right-2 z-10 cursor-pointer "
@@ -50,7 +54,11 @@ const ProductCard = ({ product }: ProductCardProps) => {
           )}
         </button>
       </div>
-      <Link href={productHref} className="block">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="block w-full cursor-pointer text-left"
+      >
         <div className="mt-2 flex w-full items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <p className="truncate text-xs font-semibold capitalize">
@@ -78,7 +86,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             {discountPercentage}% off
           </p>
         )}
-      </Link>
+      </button>
     </article>
   );
 };

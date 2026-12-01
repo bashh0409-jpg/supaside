@@ -1,9 +1,8 @@
 import Image from "next/image";
-import ProductModal from "./ProductModal";
 
 export default function EmptyProductModal() {
   return (
-    <ProductModal>
+    <>
       <header className="relative flex w-full items-center justify-between gap-4 px-4 py-4">
         <nav
           aria-label="Product information"
@@ -12,6 +11,7 @@ export default function EmptyProductModal() {
           <span>Details</span>
           <span>Shipping</span>
           <span>Returns</span>
+          <span>Returns refunds</span>
         </nav>
         <span className="absolute left-1/2 -translate-x-1/2">
           <Image
@@ -32,6 +32,6 @@ export default function EmptyProductModal() {
         </nav>
       </header>
       <main className="min-h-full w-full" />
-    </ProductModal>
+    </>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, type ReactNode } from "react";
 import { useGSAP } from "@gsap/react";
-import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import CloseButton from "../components/CloseButton";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
@@ -11,10 +10,13 @@ gsap.registerPlugin(useGSAP);
 
 type ProductModalProps = {
   children: ReactNode;
+  onClose: () => void;
 };
 
-export default function ProductModal({ children }: ProductModalProps) {
-  const router = useRouter();
+export default function ProductModal({
+  children,
+  onClose,
+}: ProductModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -32,9 +34,9 @@ export default function ProductModal({ children }: ProductModalProps) {
     if (timeline) {
       timeline.reverse();
     } else {
-      router.back();
+      onClose();
     }
-  }, [router]);
+  }, [onClose]);
 
   useGSAP(
     () => {
@@ -57,7 +59,7 @@ export default function ProductModal({ children }: ProductModalProps) {
 
       const timeline = gsap.timeline({
         paused: true,
-        onReverseComplete: () => router.back(),
+        onReverseComplete: onClose,
       });
       timeline.to(
         backdrop,
