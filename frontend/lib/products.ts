@@ -33,6 +33,94 @@ export const sampleUkSizes = [
   { size: "12", available: true },
 ] as const;
 
+const sampleTrouserWaistSizes = ["28", "30", "32", "34", "36", "38", "40"];
+const sampleTrouserInseamSizes = ["30", "32", "34"];
+
+export const sampleTrouserSizes = sampleTrouserWaistSizes.flatMap((waist) =>
+  sampleTrouserInseamSizes.map((inseam) => ({
+    size: `${waist}W x ${inseam}L`,
+    available: true,
+  })),
+);
+
+export const sampleTshirtSizes = [
+  { size: "XS", available: true },
+  { size: "S", available: true },
+  { size: "M", available: true },
+  { size: "L", available: true },
+  { size: "XL", available: true },
+  { size: "XXL", available: true },
+  { size: "XXXL", available: true },
+] as const;
+
+export const sampleHoodieSizes = sampleTshirtSizes;
+export const sampleJacketSizes = sampleTshirtSizes;
+
+export const sampleHatSizes = [
+  { size: "54 cm", available: true },
+  { size: "56 cm", available: true },
+  { size: "58 cm", available: true },
+  { size: "60 cm", available: true },
+  { size: "62 cm", available: true },
+] as const;
+
+export const sampleBeltSizes = [
+  { size: "70 cm", available: true },
+  { size: "75 cm", available: true },
+  { size: "80 cm", available: true },
+  { size: "85 cm", available: true },
+  { size: "90 cm", available: true },
+  { size: "95 cm", available: true },
+  { size: "100 cm", available: true },
+  { size: "105 cm", available: true },
+  { size: "110 cm", available: true },
+  { size: "115 cm", available: true },
+  { size: "120 cm", available: true },
+] as const;
+
+export const sampleRingSizes = [
+  { size: "US 5", available: true },
+  { size: "US 5.5", available: true },
+  { size: "US 6", available: true },
+  { size: "US 6.5", available: true },
+  { size: "US 7", available: true },
+  { size: "US 7.5", available: true },
+  { size: "US 8", available: true },
+  { size: "US 8.5", available: true },
+  { size: "US 9", available: true },
+  { size: "US 9.5", available: true },
+  { size: "US 10", available: true },
+  { size: "US 10.5", available: true },
+  { size: "US 11", available: true },
+  { size: "US 11.5", available: true },
+  { size: "US 12", available: true },
+  { size: "US 12.5", available: true },
+  { size: "US 13", available: true },
+] as const;
+
+export const sampleKidsClothingSizes = [
+  { size: "2-3Y", available: true },
+  { size: "3-4Y", available: true },
+  { size: "4-5Y", available: true },
+  { size: "5-6Y", available: true },
+  { size: "6-7Y", available: true },
+  { size: "7-8Y", available: true },
+  { size: "8-9Y", available: true },
+  { size: "9-10Y", available: true },
+  { size: "10-11Y", available: true },
+  { size: "11-12Y", available: true },
+  { size: "12-13Y", available: true },
+  { size: "13-14Y", available: true },
+] as const;
+
+export const sampleKidsUkShoeSizes = Array.from({ length: 28 }, (_, index) => ({
+  size: String(index / 2),
+  available: true,
+}));
+
+export const sampleAccessorySizes = [{ size: "One Size", available: true }] as const;
+export const sampleStudSizes = sampleAccessorySizes;
+
 export const sampleProducts: Product[] = [
   {
     id: "Air_Jordan_1_Low",

@@ -22,7 +22,7 @@ const ProductCard = ({ product, onOpen }: ProductCardProps) => {
     <article
       id={`product-${product.id}`}
       data-product-id={product.id}
-      className="flex w-full cursor-pointer flex-col"
+      className="group flex w-full cursor-pointer flex-col"
     >
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-black/10">
         <button
@@ -42,15 +42,15 @@ const ProductCard = ({ product, onOpen }: ProductCardProps) => {
         </button>
         <button
           type="button"
-          className="absolute top-2 right-2 z-10 cursor-pointer "
+          className="absolute hidden bg-black p-1 top-2 right-2 z-10 cursor-pointer transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
           aria-label={isBookmarked ? "Remove bookmark" : "Add bookmark"}
           aria-pressed={isBookmarked}
           onClick={() => setIsBookmarked((bookmarked) => !bookmarked)}
         >
           {isBookmarked ? (
-            <RiBookmarkFill size={16} className="text-black" />
+            <RiBookmarkFill size={16} className="text-white" />
           ) : (
-            <RiBookmarkLine size={16} />
+            <RiBookmarkLine size={16} className="text-white" />
           )}
         </button>
       </div>

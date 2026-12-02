@@ -32,7 +32,17 @@ export default function AuthPage() {
       </section>
 
       <footer className="absolute inset-x-0 bottom-5 z-10 px-4 text-center text-xs capitalize font-mono font-medium leading-5 text-white">
+        <span className="mt-1 flex-1 ">
+          <Link href="/terms" className="text-white/60 p-1">
+            Terms
+          </Link>{" "}
+          <span className=" ">|</span>{" "}
+          <Link href="/privacy" className="text-white/60 p-1">
+            Privacy
+          </Link>{" "}
+        </span>
 
+        <span className="mt-1 mx-3 gap-4"></span>
         <p className="mt-1">© 2026 Supaside. All rights reserved.</p>
       </footer>
     </main>

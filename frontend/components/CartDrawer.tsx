@@ -114,10 +114,10 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
             />
           </span>
           <div className="flex shrink-0 items-center gap-4 p-2 text-right text-sm font-semibold sm:gap-8">
-            <p>
+            <p className="min-w-[2rem] capitalize text-right">
               {itemCount} {itemCount === 1 ? "item" : "items"}
             </p>
-            <p>{formatPrice(totalCents)}</p>
+            <p className="min-w-[2rem] text-right">{formatPrice(totalCents)}</p>
           </div>
         </header>
 

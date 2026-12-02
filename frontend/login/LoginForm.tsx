@@ -227,14 +227,14 @@ export default function LoginForm() {
           type="button"
           onClick={() => handleOAuthSignIn("google")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1 uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1 uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-2xl bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
+          <span className="bg-black/10 rounded-xl p-2  text-black font-medium items-center">
             <FcGoogle
               aria-hidden="true"
               fill="black"
               className="text-black"
-              size={19}
+              size={28}
             />
           </span>
 
@@ -243,10 +243,10 @@ export default function LoginForm() {
           type="button"
           onClick={() => handleOAuthSignIn("apple")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-2xl bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
-            <FaApple aria-hidden="true" className="text-black" size={19} />
+          <span className="bg-black/10 rounded-xl p-2  text-black font-medium items-center">
+            <FaApple aria-hidden="true" className="text-black" size={28} />
           </span>
 
 
@@ -255,13 +255,13 @@ export default function LoginForm() {
           type="button"
           onClick={() => handleOAuthSignIn("x")}
           disabled={pendingMethod !== null}
-          className="flex p-1 px-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-full bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex p-1  uppercase items-center cursor-pointer duration-400  justify-center gap-1 rounded-2xl bg-black/10   text-xs font-semibold text-black transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <span className="bg-black/10 rounded-full p-1  text-black font-medium items-center">
+          <span className="bg-black/10 rounded-xl p-2  text-black font-medium items-center">
             <FaXTwitter
               aria-hidden="true"
               className="text-black"
-              size={18}
+              size={27}
             />
           </span>
      

@@ -8,7 +8,6 @@ const messages = [
   "Did you ghost me? 👻",
   "Knock knock 🚪",
   "Who's there? 🫵",
-  "👀🥶👀🥶👀🥶👀🥶",
   "Miss me? 👀",
   "I'm lonely 🪴",
   "Psst, over here 🤫",
