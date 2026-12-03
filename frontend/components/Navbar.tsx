@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { BiSearch } from "react-icons/bi";
+import { HiOutlineShoppingBag, HiOutlineUser } from "react-icons/hi";
 import {
   createSupabaseBrowserClient,
   getSupabaseConfig,
@@ -14,6 +15,9 @@ import { ANNOUNCEMENT_MESSAGES, SHOW_ANNOUNCEMENT } from "../../shared/site";
 import AnnouncementMarquee from "./AnnouncementMarquee";
 import ProfileModal from "./ProfileModal";
 import SearchModal from "./SearchModal";
+
+const navIconButtonClass =
+  "flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
 
 function getAvatarUrl(user: User) {
   const image = [
@@ -120,7 +124,72 @@ export default function Navbar() {
             <p className="cursor-pointer text-sm font-semibold">Woman</p>
           </div>
         </div>
-        <div className="flex items-center gap-3 p-2 sm:gap-8">
+        <div className="flex items-center gap-1 p-1 sm:gap-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Open product search"
+            aria-haspopup="dialog"
+            aria-expanded={searchOpen}
+            className={navIconButtonClass}
+          >
+            <BiSearch aria-hidden="true" size={21} />
+          </button>
+          <button
+            type="button"
+            onClick={openCart}
+            aria-label={`Open cart, ${itemCount} ${
+              itemCount === 1 ? "item" : "items"
+            }`}
+            aria-controls="cart-drawer"
+            aria-expanded={cartOpen}
+            className={`${navIconButtonClass} relative`}
+          >
+            <HiOutlineShoppingBag aria-hidden="true" size={21} />
+            {itemCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] leading-none text-black"
+              >
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            )}
+          </button>
+          {authReady &&
+            (user ? (
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                aria-label="Open profile"
+                aria-haspopup="dialog"
+                aria-expanded={profileOpen}
+                className={`${navIconButtonClass} overflow-hidden bg-white text-black`}
+              >
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt=""
+                    width={36}
+                    height={36}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <HiOutlineUser aria-hidden="true" size={21} />
+                )}
+              </button>
+            ) : (
+              <Link
+                href="/login?auth_flow=login"
+                aria-label="Sign in"
+                title="Sign in"
+                className={navIconButtonClass}
+              >
+                <HiOutlineUser aria-hidden="true" size={21} />
+              </Link>
+            ))}
+        </div>
+        <div className="hidden items-center gap-8 p-2 lg:flex">
           <button
             type="button"
             onClick={openCart}
@@ -132,7 +201,27 @@ export default function Navbar() {
           </button>
           {authReady &&
             (user ? (
-              <span aria-hidden="true" className="h-6 w-6 shrink-0" />
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                aria-label="Open profile"
+                aria-haspopup="dialog"
+                aria-expanded={profileOpen}
+                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              >
+                {avatarUrl ? (
+                  <Image
+                    src={avatarUrl}
+                    alt=""
+                    width={32}
+                    height={32}
+                    unoptimized
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <HiOutlineUser aria-hidden="true" size={16} />
+                )}
+              </button>
             ) : (
               <Link
                 href="/login?auth_flow=login"
@@ -149,45 +238,18 @@ export default function Navbar() {
         aria-label="Open product search"
         aria-haspopup="dialog"
         aria-expanded={searchOpen}
-        className={`fixed left-3 right-3 z-[1000] flex min-w-0 -translate-x-0 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300 sm:left-1/2 sm:right-auto sm:min-w-70 sm:-translate-x-1/2 ${
-          announcementShown
-            ? "top-20 sm:top-10"
-            : "top-14 sm:top-2"
+        className={`fixed left-1/2 z-[1000] hidden min-w-70 -translate-x-1/2 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300 lg:flex ${
+          announcementShown ? "top-10" : "top-2"
         }`}
       >
         <span className="items-center rounded-lg bg-black/10 p-1 font-medium text-black">
-          <BiSearch />
+          <BiSearch aria-hidden="true" />
         </span>
         <span className="text-black/55">Search items...</span>
       </button>
       <SearchModal open={searchOpen} onClose={closeSearch} />
       {user && (
         <ProfileModal open={profileOpen} user={user} onClose={closeProfile} />
-      )}
-      {authReady && user && (
-        <button
-          type="button"
-          onClick={() => setProfileOpen(true)}
-          aria-label="Open profile"
-          aria-haspopup="dialog"
-          aria-expanded={profileOpen}
-          className={`fixed right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-[top,box-shadow] duration-300 hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${
-            announcementShown ? "top-11" : "top-3"
-          }`}
-        >
-          {avatarUrl ? (
-            <Image
-              src={avatarUrl}
-              alt=""
-              width={32}
-              height={32}
-              unoptimized
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            user.email?.trim().charAt(0).toUpperCase() || "U"
-          )}
-        </button>
       )}
     </>
   );
