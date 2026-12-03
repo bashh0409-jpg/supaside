@@ -125,59 +125,41 @@ export default function Navbar() {
           </div>
         </div>
         <div className="flex items-center gap-1 p-1 sm:gap-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Open product search"
-            aria-haspopup="dialog"
-            aria-expanded={searchOpen}
-            className={navIconButtonClass}
-          >
-            <BiSearch aria-hidden="true" size={21} />
-          </button>
-          <button
-            type="button"
-            onClick={openCart}
-            aria-label={`Open cart, ${itemCount} ${
-              itemCount === 1 ? "item" : "items"
-            }`}
-            aria-controls="cart-drawer"
-            aria-expanded={cartOpen}
-            className={`${navIconButtonClass} relative`}
-          >
-            <HiOutlineShoppingBag aria-hidden="true" size={21} />
-            {itemCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] leading-none text-black"
-              >
-                {itemCount > 99 ? "99+" : itemCount}
-              </span>
-            )}
-          </button>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Open product search"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
+              className={navIconButtonClass}
+            >
+              <BiSearch aria-hidden="true" size={21} />
+            </button>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={`Open cart, ${itemCount} ${
+                itemCount === 1 ? "item" : "items"
+              }`}
+              aria-controls="cart-drawer"
+              aria-expanded={cartOpen}
+              className={`${navIconButtonClass} relative`}
+            >
+              <HiOutlineShoppingBag aria-hidden="true" size={21} />
+              {itemCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[9px] leading-none text-black"
+                >
+                  {itemCount > 99 ? "99+" : itemCount}
+                </span>
+              )}
+            </button>
+          </div>
           {authReady &&
             (user ? (
-              <button
-                type="button"
-                onClick={() => setProfileOpen(true)}
-                aria-label="Open profile"
-                aria-haspopup="dialog"
-                aria-expanded={profileOpen}
-                className={`${navIconButtonClass} overflow-hidden bg-white text-black`}
-              >
-                {avatarUrl ? (
-                  <Image
-                    src={avatarUrl}
-                    alt=""
-                    width={36}
-                    height={36}
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <HiOutlineUser aria-hidden="true" size={21} />
-                )}
-              </button>
+              <span aria-hidden="true" className="h-7 w-7 shrink-0" />
             ) : (
               <Link
                 href="/login?auth_flow=login"
@@ -190,38 +172,29 @@ export default function Navbar() {
             ))}
         </div>
         <div className="hidden items-center gap-8 p-2 lg:flex">
-          <button
-            type="button"
-            onClick={openCart}
-            aria-controls="cart-drawer"
-            aria-expanded={cartOpen}
-            className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
-          >
-            Cart <span className="text-[10px] font-bold">[ {itemCount} ]</span>
-          </button>
+          <div className="flex items-center gap-8">
+            <button
+              type="button"
+              onClick={openCart}
+              aria-controls="cart-drawer"
+              aria-expanded={cartOpen}
+              className="cursor-pointer text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+            >
+              Cart{" "}
+              <span className="text-[10px] font-bold">[ {itemCount} ]</span>
+            </button>
+            {authReady && !user && (
+              <Link
+                href="/login?auth_flow=login"
+                className="text-sm font-semibold capitalize"
+              >
+                Sign in
+              </Link>
+            )}
+          </div>
           {authReady &&
             (user ? (
-              <button
-                type="button"
-                onClick={() => setProfileOpen(true)}
-                aria-label="Open profile"
-                aria-haspopup="dialog"
-                aria-expanded={profileOpen}
-                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-              >
-                {avatarUrl ? (
-                  <Image
-                    src={avatarUrl}
-                    alt=""
-                    width={32}
-                    height={32}
-                    unoptimized
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <HiOutlineUser aria-hidden="true" size={16} />
-                )}
-              </button>
+              <span aria-hidden="true" className="h-6 w-6 shrink-0" />
             ) : (
               <Link
                 href="/login?auth_flow=login"
@@ -232,6 +205,30 @@ export default function Navbar() {
             ))}
         </div>
       </div>
+      {authReady && user && (
+        <button
+          type="button"
+          onClick={() => setProfileOpen(true)}
+          aria-label="Open profile"
+          aria-haspopup="dialog"
+          aria-expanded={profileOpen}
+          style={{ top: announcementShown ? "2rem" : 0 }}
+          className="fixed right-4 z-[902] flex h-7 w-7 translate-y-2 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:right-3 lg:right-4 lg:h-6 lg:w-6 lg:translate-y-3"
+        >
+          {avatarUrl ? (
+            <Image
+              src={avatarUrl}
+              alt=""
+              width={28}
+              height={28}
+              unoptimized
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <HiOutlineUser aria-hidden="true" size={21} />
+          )}
+        </button>
+      )}
       <button
         type="button"
         onClick={() => setSearchOpen(true)}
