@@ -62,11 +62,11 @@ const ProductCard = ({ product, onOpen }: ProductCardProps) => {
         <div className="mt-2  flex flex-col w-full items-cente justify-between ">
           <div className="flex min-w-0 flex-col items-cente">
             {product.isBestSelling && (
-              <p className="shrink-0 text-xs font-semibold capitalize text-red-400">
-                Best selling
+              <p className="shrink-0 font-mono uppercase text-xs font-semibold capitalize text-red-400">
+                Bestseller
               </p>
             )}{" "}
-            <p className="truncate text-sm font-semibold capitalize">
+            <p className="truncate font-mono uppercase text-sm font-semibold capitalize">
               {product.name}
             </p>
           </div>

@@ -69,8 +69,8 @@ const Footer = () => {
             Privacy policy
           </Link>
         </div>
-        <div className="h-[clamp(3rem,14vw,16rem)] w-full overflow-hidden">
-          <p className="relative cursor-pointer whitespace-nowrap text-center text-[clamp(3.25rem,18vw,25rem)] font-bold leading-none tracking-tighter">
+        <div className="w-full overflow-hidden">
+          <p className="relative w-full cursor-pointer whitespace-nowrap text-center text-[clamp(3.25rem,24vw,100vw)] font-bold leading-none tracking-tighter">
             Supaside
           </p>
         </div>
