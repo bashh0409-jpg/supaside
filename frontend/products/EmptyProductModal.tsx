@@ -11,7 +11,7 @@ export default function EmptyProductModal() {
           <span>Details</span>
           <span>Shipping</span>
           <span>Returns</span>
-          <span>Returns refunds</span>
+          
         </nav>
         <span className="absolute left-1/2 hidden -translate-x-1/2 sm:block">
           <Image
@@ -22,14 +22,7 @@ export default function EmptyProductModal() {
             className="h-6 w-6 object-contain"
           />
         </span>{" "}
-        <nav
-          aria-label="Product information"
-          className="hidden items-center gap-4 text-sm font-semibold lg:flex"
-        >
-          <span>Details</span>
-          <span>Shipping</span>
-          <span>Returns</span>
-        </nav>
+       
       </header>
       <main className="min-h-full w-full" />
     </>

@@ -180,7 +180,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
       </section>
       <div
         ref={actionsRef}
-        className="absolute bottom-8 right-8 z-[1201] flex items-center justify-end gap-1 rounded-xl bg-black/40 p-1 backdrop-blur-md"
+        className="absolute bottom-4 right-4 z-[1201] flex items-center justify-end gap-1 rounded-xl bg-black/40 p-1 backdrop-blur-md"
       >
         <button
           type="button"
