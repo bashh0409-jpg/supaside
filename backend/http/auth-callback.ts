@@ -13,9 +13,11 @@ import {
 } from "@/backend/account-deletion";
 
 function redirectToLogin(request: NextRequest, query: string) {
-  const response = NextResponse.redirect(
-    new URL(`/login?${query}`, request.url),
-  );
+  return secureRedirect(new URL(`/login?${query}`, request.url));
+}
+
+function secureRedirect(url: URL) {
+  const response = NextResponse.redirect(url);
   response.headers.set("Cache-Control", "no-store");
   response.headers.set("Referrer-Policy", "no-referrer");
   return response;
@@ -31,10 +33,7 @@ function redirectToHomeWithDeletionNotice(
     url.searchParams.set("deletion_email", "failed");
   }
 
-  const response = NextResponse.redirect(url);
-  response.headers.set("Cache-Control", "no-store");
-  response.headers.set("Referrer-Policy", "no-referrer");
-  return response;
+  return secureRedirect(url);
 }
 
 async function completeAccountDeletion(
@@ -105,7 +104,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (!code) {
-    return NextResponse.redirect(
+    return secureRedirect(
       new URL("/login?error=callback_failed", request.url),
     );
   }
@@ -115,7 +114,7 @@ export async function GET(request: NextRequest) {
     if (deletionToken) {
       return redirectToLogin(request, "error=auth_not_configured");
     }
-    return NextResponse.redirect(
+    return secureRedirect(
       new URL("/login?error=auth_not_configured", request.url),
     );
   }
@@ -128,7 +127,7 @@ export async function GET(request: NextRequest) {
     if (deletionToken) {
       return redirectToLogin(request, "error=account_deletion_link_invalid");
     }
-    return NextResponse.redirect(
+    return secureRedirect(
       new URL("/login?error=callback_failed", request.url),
     );
   }
@@ -164,7 +163,7 @@ export async function GET(request: NextRequest) {
   if (shouldSendWelcomeEmail) {
     if (!data.user?.email) {
       console.error("Verified signup has no email address for welcome email.");
-      return NextResponse.redirect(
+      return secureRedirect(
         new URL("/login?error=welcome_email_failed", request.url),
       );
     }
@@ -173,7 +172,7 @@ export async function GET(request: NextRequest) {
       await sendWelcomeEmail(data.user.email, data.user.id);
     } catch (error) {
       console.error("Unable to send the Supaside welcome email:", error);
-      return NextResponse.redirect(
+      return secureRedirect(
         new URL("/login?error=welcome_email_failed", request.url),
       );
     }
@@ -189,5 +188,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL("/", request.url));
+  return secureRedirect(new URL("/", request.url));
 }

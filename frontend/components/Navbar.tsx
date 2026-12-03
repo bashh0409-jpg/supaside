@@ -106,18 +106,21 @@ export default function Navbar() {
       )}
       <div
         style={{ top: announcementShown ? "2rem" : 0 }}
-        className="fixed left-0 z-[900] flex w-full items-center justify-between gap-2 p-1 px-2 capitalize text-white mix-blend-difference transition-[top] duration-300"
+        className="fixed left-0 z-[900] flex w-full items-center justify-between gap-2 p-1 px-3 capitalize text-white mix-blend-difference transition-[top] duration-300 sm:px-2"
       >
-        <div className="flex gap-8 items-center p-2">
-          <div className="text-sm cursor-pointer font-semibold">Supaside</div>
-          <p className="text-sm cursor-pointer font-semibold">
-            Shop <span className="text-[10px] font-bold">[ 2430 ]</span>
-          </p>
-          <p className="text-sm cursor-pointer font-semibold">Men</p>
-          <p className="text-sm cursor-pointer font-semibold">Woman</p>
-          <p className="hidden cursor-pointer text-sm font-semibold">Sports</p>
+        <div className="flex items-center gap-2 p-2 sm:gap-8">
+          <div className="shrink-0 cursor-pointer text-sm font-semibold">
+            Supaside
+          </div>
+          <div className="hidden items-center gap-8 lg:flex">
+            <p className="cursor-pointer text-sm font-semibold">
+              Shop <span className="text-[10px] font-bold">[ 2430 ]</span>
+            </p>
+            <p className="cursor-pointer text-sm font-semibold">Men</p>
+            <p className="cursor-pointer text-sm font-semibold">Woman</p>
+          </div>
         </div>
-        <div className="flex items-center  p-2 gap-8">
+        <div className="flex items-center gap-3 p-2 sm:gap-8">
           <button
             type="button"
             onClick={openCart}
@@ -146,8 +149,11 @@ export default function Navbar() {
         aria-label="Open product search"
         aria-haspopup="dialog"
         aria-expanded={searchOpen}
-        style={{ top: announcementShown ? "2.5rem" : "0.5rem" }}
-        className="fixed left-1/2 z-1000 flex min-w-70 -translate-x-1/2 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300"
+        className={`fixed left-3 right-3 z-[1000] flex min-w-0 -translate-x-0 cursor-text items-center gap-1 rounded-full bg-zinc-200 p-1 pr-2 text-left text-sm font-medium text-black transition-[top] duration-300 sm:left-1/2 sm:right-auto sm:min-w-70 sm:-translate-x-1/2 ${
+          announcementShown
+            ? "top-20 sm:top-10"
+            : "top-14 sm:top-2"
+        }`}
       >
         <span className="items-center rounded-lg bg-black/10 p-1 font-medium text-black">
           <BiSearch />
@@ -165,8 +171,9 @@ export default function Navbar() {
           aria-label="Open profile"
           aria-haspopup="dialog"
           aria-expanded={profileOpen}
-          style={{ top: announcementShown ? "2.75rem" : "0.75rem" }}
-          className="fixed right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-[top,box-shadow] duration-300 hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          className={`fixed right-2 z-[1001] flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-xs font-semibold text-black ring-2 ring-transparent transition-[top,box-shadow] duration-300 hover:ring-zinc-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${
+            announcementShown ? "top-11" : "top-3"
+          }`}
         >
           {avatarUrl ? (
             <Image

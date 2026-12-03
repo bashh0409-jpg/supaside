@@ -3,7 +3,10 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getSupabaseConfig } from "@/shared/supabase/config";
+import {
+  getSupabaseConfig,
+  SUPABASE_COOKIE_OPTIONS,
+} from "@/shared/supabase/config";
 
 type SupabaseConfig = NonNullable<ReturnType<typeof getSupabaseConfig>>;
 
@@ -11,6 +14,7 @@ export async function createSupabaseServerClient(config: SupabaseConfig) {
   const cookieStore = await cookies();
 
   return createServerClient(config.url, config.key, {
+    cookieOptions: SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return cookieStore.getAll();

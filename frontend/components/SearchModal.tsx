@@ -117,7 +117,7 @@ export default function SearchModal({ open, onClose }: SearchModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="product-search-title"
-        className="flex h-[min(430px,82vh)] w-full max-w-[750px] flex-col overflow-hidden  rounded-3xl bg-[#262626] text-white shadow-2xl p-6"
+        className="flex h-[min(430px,82dvh)] w-full max-w-[750px] flex-col overflow-hidden rounded-3xl bg-[#262626] p-4 text-white shadow-2xl sm:p-6"
       >
         <h2 id="product-search-title" className="sr-only">
           Search products
@@ -212,7 +212,7 @@ export default function SearchModal({ open, onClose }: SearchModalProps) {
                 </p>
               </div>
             ) : (
-              <ul className="grid grid-cols-3 gap-3">
+              <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {visibleResults.map((product) => (
                   <li key={product.id}>
                     <Link

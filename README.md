@@ -100,6 +100,14 @@ authorized redirect URL in the Google, Apple, and X developer consoles.
 Configure email delivery in Supabase for magic links, especially before
 production.
 
+The Supabase SSR clients use the SDK's PKCE flow and browser-bound verifier
+cookies; do not add a separate OAuth `state` implementation. In **Authentication
+→ URL Configuration**, allow only the exact trusted local and deployed
+`/auth/callback` URLs (avoid wildcard or arbitrary external redirect entries).
+Auth cookies use `SameSite=Lax` and are `Secure` in production; the browser SDK
+must be able to access them, so they cannot be `HttpOnly` in this client-side
+authentication setup.
+
 ### Send auth and welcome emails with Resend
 
 1. Verify `supaside.store` in Resend and configure the DNS records Resend

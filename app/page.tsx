@@ -35,7 +35,7 @@ const page = ({
   return (
     <div className="flex flex-col">
       <Navbar />
-      <section className="relative flex h-screen w-full items-center justify-center overflow-hidden bg-black">
+      <section className="relative flex h-[100svh] min-h-[32rem] w-full items-center justify-center overflow-hidden bg-black">
         <HeroVideo playbackId={process.env.NEXT_PUBLIC_MUX_PLAYBACK_ID} />
 
         <div aria-hidden="true" className="absolute inset-0 bg-black/25" />
