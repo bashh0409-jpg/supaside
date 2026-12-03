@@ -12,10 +12,7 @@ type ProductModalProps = {
   onClose: () => void;
 };
 
-export default function ProductModal({
-  children,
-  onClose,
-}: ProductModalProps) {
+export default function ProductModal({ children, onClose }: ProductModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -86,7 +83,7 @@ export default function ProductModal({
         >
           <TbShoppingBagPlus aria-hidden="true" size={22} />
         </button>
-       
+
         <CloseButton
           onClose={closeModal}
           buttonRef={closeButtonRef}
