@@ -24,7 +24,7 @@ export default function ProductCatalog() {
     <>
       <div
         id="products"
-        className="min-h-screen w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5   gap-1 md:gap-2 p-4"
+        className="min-h-screen w-full grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5   gap-1 md:gap-2 p-1 md:p-2 lg:p-4"
       >
         {sampleProducts.map((product) => (
           <ProductCard

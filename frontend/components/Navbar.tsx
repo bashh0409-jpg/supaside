@@ -213,7 +213,7 @@ export default function Navbar() {
           aria-haspopup="dialog"
           aria-expanded={profileOpen}
           style={{ top: announcementShown ? "2rem" : 0 }}
-          className="fixed right-4 z-[902] flex h-7 w-7 translate-y-2 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:right-3 lg:right-4 lg:h-6 lg:w-6 lg:translate-y-3"
+          className="fixed right-4 z-[902] flex h-7 w-7 translate-y-3 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:right-3 lg:right-4 lg:h-6 lg:w-6"
         >
           {avatarUrl ? (
             <Image
