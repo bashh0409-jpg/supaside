@@ -3,6 +3,16 @@
 import { useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import gsap from "gsap";
+import {
+  HiOutlineCog,
+  HiOutlineDatabase,
+  HiOutlineLogout,
+  HiOutlineQuestionMarkCircle,
+  HiOutlineRefresh,
+  HiOutlineShoppingBag,
+  HiOutlineTruck,
+  HiOutlineUser,
+} from "react-icons/hi";
 import { createSupabaseBrowserClient } from "../lib/supabase/browser";
 import { useBottomSheetAnimation } from "../lib/useBottomSheetAnimation";
 import { useDialogBehavior } from "../lib/useDialogBehavior";
@@ -29,6 +39,14 @@ function getTabId(tab: ProfileTab) {
 function getPanelId(tab: ProfileTab) {
   return `${getTabId(tab)}-panel`;
 }
+
+const profileTabIcons = {
+  Account: HiOutlineUser,
+  Shipping: HiOutlineTruck,
+  Orders: HiOutlineShoppingBag,
+  Return: HiOutlineRefresh,
+  "Help Center": HiOutlineQuestionMarkCircle,
+} satisfies Record<ProfileTab, typeof HiOutlineUser>;
 
 export default function ProfileModal({
   open,
@@ -126,50 +144,66 @@ export default function ProfileModal({
           <div
             role="tablist"
             aria-label="Profile sections"
-            className="flex min-w-0 items-center justify-start gap-4 overflow-x-auto capitalize"
+            className="flex min-w-0 items-center justify-start gap-1 overflow-x-auto capitalize sm:gap-4"
           >
-            {PROFILE_TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                id={getTabId(tab)}
-                aria-selected={
-                  !settingsOpen && !dataOpen && activeTab === tab
-                }
-                aria-controls={getPanelId(tab)}
-                onClick={() => {
-                  setActiveTab(tab);
-                  setSettingsOpen(false);
-                  setDataOpen(false);
-                }}
-                className={`shrink-0 cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
-                  !settingsOpen && !dataOpen && activeTab === tab ? "mute" : ""
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
+            {PROFILE_TABS.map((tab) => {
+              const Icon = profileTabIcons[tab];
+
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={getTabId(tab)}
+                  aria-selected={
+                    !settingsOpen && !dataOpen && activeTab === tab
+                  }
+                  aria-controls={getPanelId(tab)}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    setSettingsOpen(false);
+                    setDataOpen(false);
+                  }}
+                  aria-label={tab}
+                  title={tab}
+                  className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:text-[#999] sm:h-8 sm:w-8 lg:h-auto lg:w-auto lg:rounded-none ${
+                    !settingsOpen && !dataOpen && activeTab === tab
+                      ? "mute"
+                      : ""
+                  }`}
+                >
+                  <Icon aria-hidden="true" size={18} className="lg:hidden" />
+                  <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">
+                    {tab}
+                  </span>
+                </button>
+              );
+            })}
           </div>
           <span className="shrink-0 text-sm  absolute left-1/2 -translate-x-1/2 font-semibold">
             <img src="/logo.jpg" alt="Logo" className="ml-2 h-6 w-auto" />
           </span>
-          <div className="flex items-center p-2 sm:gap-8">
+          <div className="flex shrink-0 items-center gap-1 p-1 sm:gap-2 lg:gap-8 lg:p-2">
             <button
               type="button"
               onClick={() => {
                 setSettingsOpen((current) => !current);
                 setDataOpen(false);
               }}
+              aria-label="Settings"
+              title="Settings"
               aria-expanded={settingsOpen}
               aria-controls={
                 settingsOpen ? "profile-notification-settings" : undefined
               }
-              className={`cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
+              className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:text-[#999] sm:h-8 sm:w-8 lg:h-auto lg:w-auto lg:rounded-none ${
                 settingsOpen ? "mute" : ""
               }`}
             >
-              Settings
+              <HiOutlineCog aria-hidden="true" size={18} className="lg:hidden" />
+              <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">
+                Settings
+              </span>
             </button>
             <button
               type="button"
@@ -177,21 +211,39 @@ export default function ProfileModal({
                 setDataOpen((current) => !current);
                 setSettingsOpen(false);
               }}
+              aria-label="Data"
+              title="Data"
               aria-expanded={dataOpen}
               aria-controls={dataOpen ? "profile-data" : undefined}
-              className={`cursor-pointer whitespace-nowrap text-sm font-semibold hover:text-[#999] ${
+              className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:text-[#999] sm:h-8 sm:w-8 lg:h-auto lg:w-auto lg:rounded-none ${
                 dataOpen ? "mute" : ""
               }`}
             >
-              Data
+              <HiOutlineDatabase
+                aria-hidden="true"
+                size={18}
+                className="lg:hidden"
+              />
+              <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">
+                Data
+              </span>
             </button>
             <button
               type="button"
               onClick={handleSignOut}
               disabled={signOutPending}
-              className="cursor-pointer whitespace-nowrap text-sm font-semibold disabled:cursor-wait disabled:opacity-60"
+              aria-label={signOutPending ? "Signing out" : "Sign out"}
+              title={signOutPending ? "Signing out" : "Sign out"}
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full hover:text-[#999] disabled:cursor-wait disabled:opacity-60 sm:h-8 sm:w-8 lg:h-auto lg:w-auto lg:rounded-none"
             >
-              {signOutPending ? "Signing Out…" : "Sign Out"}
+              <HiOutlineLogout
+                aria-hidden="true"
+                size={18}
+                className="lg:hidden"
+              />
+              <span className="hidden whitespace-nowrap text-sm font-semibold lg:inline">
+                {signOutPending ? "Signing Out…" : "Sign Out"}
+              </span>
             </button>
           </div>
         </div>
