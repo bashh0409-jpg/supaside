@@ -57,22 +57,22 @@ const ProductCard = ({ product, onOpen }: ProductCardProps) => {
       <button
         type="button"
         onClick={onOpen}
-        className="block w-full cursor-pointer text-left"
+        className="block px-2 md:p-0 mb-4 w-full cursor-pointer text-left"
       >
-        <div className="mt-2 flex w-full items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <p className="truncate text-xs font-semibold capitalize">
-              {product.name}
-            </p>
+        <div className="mt-2  flex flex-col w-full items-cente justify-between ">
+          <div className="flex min-w-0 flex-col items-cente">
             {product.isBestSelling && (
               <p className="shrink-0 text-xs font-semibold capitalize text-red-400">
                 Best selling
               </p>
-            )}
+            )}{" "}
+            <p className="truncate text-sm font-semibold capitalize">
+              {product.name}
+            </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center ">
             {discountPercentage > 0 && product.compareAtPriceCents && (
-              <p className="text-xs font-semibold line-through mute">
+              <p className="text-xs hidden font-semibold line-through mute">
                 {formatPrice(product.compareAtPriceCents)}
               </p>
             )}
@@ -82,7 +82,7 @@ const ProductCard = ({ product, onOpen }: ProductCardProps) => {
           </div>
         </div>
         {discountPercentage > 0 && (
-          <p className="mt-1 text-[10px]  font-semibold uppercase mute">
+          <p className="mt-1 text-[10px] hidden font-semibold uppercase mute">
             {discountPercentage}% off
           </p>
         )}
